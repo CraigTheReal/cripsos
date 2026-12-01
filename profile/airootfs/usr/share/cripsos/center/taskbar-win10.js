@@ -1,4 +1,4 @@
-// CripsOS: tálca újraépítése (Windows 10 – balra igazítva)
+// CripsOS: tálca újraépítése (minden balra (Windows 10))
 // A CripsOS Center futtatja a plasmashell evaluateScript hívásával.
 var old = panels();
 for (var i = 0; i < old.length; i++) {
@@ -10,6 +10,8 @@ panel.height = 2 * Math.floor(gridUnit * 2.4 / 2);
 panel.floating = false;
 panel.lengthMode = "fill";
 panel.hiding = "none";
+
+// bal szélen: CripsOS logó = Start menü
 var kickoff = panel.addWidget("org.kde.plasma.kickoff");
 kickoff.currentConfigGroup = ["Shortcuts"];
 kickoff.writeConfig("global", "Alt+F1");
@@ -19,6 +21,7 @@ kickoff.writeConfig("favoritesDisplay", 0);
 kickoff.writeConfig("applicationsDisplay", 1);
 kickoff.writeConfig("showActionButtonCaptions", true);
 panel.addWidget("org.kde.milou");
+// programok (rögzített és futó)
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", [
@@ -31,7 +34,25 @@ tasks.writeConfig("launchers", [
 tasks.writeConfig("groupingStrategy", 1);
 tasks.writeConfig("indicateAudioStreams", true);
 panel.addWidget("org.kde.plasma.marginsseparator");
-panel.addWidget("org.kde.plasma.systemtray");
+
+// jobb oldal: tálcaikonok (a hálózat/hang/akku a gyorsbeállításokba költözik),
+// gyorsbeállítások gomb, óra, asztal megjelenítése
+var tray = panel.addWidget("org.kde.plasma.systemtray");
+var trayId = tray.readConfig("SystrayContainmentId");
+if (trayId) {
+    var trayCont = desktopById(trayId);
+    if (trayCont) {
+        trayCont.currentConfigGroup = ["General"];
+        trayCont.writeConfig("hiddenItems", [
+            "org.kde.plasma.networkmanagement",
+            "org.kde.plasma.volume",
+            "org.kde.plasma.battery",
+            "org.kde.plasma.brightness",
+            "org.kde.plasma.bluetooth"
+        ]);
+    }
+}
+panel.addWidget("org.cripsos.quicksettings");
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", true);

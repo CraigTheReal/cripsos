@@ -39,3 +39,4 @@
 /usr/share/icons/Fluent-yellow-light
 /usr/share/icons/Fluent-cursors
 /usr/share/icons/Fluent-dark-cursors
+/usr/share/plasma/plasmoids/org.cripsos.quicksettings

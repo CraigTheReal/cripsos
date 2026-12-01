@@ -1,4 +1,4 @@
-// CripsOS: tálca újraépítése (Windows 11 – középre igazítva)
+// CripsOS: tálca újraépítése (logó balra, programok középen)
 // A CripsOS Center futtatja a plasmashell evaluateScript hívásával.
 var old = panels();
 for (var i = 0; i < old.length; i++) {
@@ -10,9 +10,8 @@ panel.height = 2 * Math.floor(gridUnit * 2.4 / 2);
 panel.floating = false;
 panel.lengthMode = "fill";
 panel.hiding = "none";
-var spacerL = panel.addWidget("org.kde.plasma.panelspacer");
-spacerL.currentConfigGroup = ["General"];
-spacerL.writeConfig("expanding", true);
+
+// bal szélen: CripsOS logó = Start menü
 var kickoff = panel.addWidget("org.kde.plasma.kickoff");
 kickoff.currentConfigGroup = ["Shortcuts"];
 kickoff.writeConfig("global", "Alt+F1");
@@ -22,6 +21,10 @@ kickoff.writeConfig("favoritesDisplay", 0);
 kickoff.writeConfig("applicationsDisplay", 1);
 kickoff.writeConfig("showActionButtonCaptions", true);
 panel.addWidget("org.kde.milou");
+var spacerL = panel.addWidget("org.kde.plasma.panelspacer");
+spacerL.currentConfigGroup = ["General"];
+spacerL.writeConfig("expanding", true);
+// programok (rögzített és futó)
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", [
@@ -37,7 +40,25 @@ tasks.writeConfig("fill", false);
 var spacerR = panel.addWidget("org.kde.plasma.panelspacer");
 spacerR.currentConfigGroup = ["General"];
 spacerR.writeConfig("expanding", true);
-panel.addWidget("org.kde.plasma.systemtray");
+
+// jobb oldal: tálcaikonok (a hálózat/hang/akku a gyorsbeállításokba költözik),
+// gyorsbeállítások gomb, óra, asztal megjelenítése
+var tray = panel.addWidget("org.kde.plasma.systemtray");
+var trayId = tray.readConfig("SystrayContainmentId");
+if (trayId) {
+    var trayCont = desktopById(trayId);
+    if (trayCont) {
+        trayCont.currentConfigGroup = ["General"];
+        trayCont.writeConfig("hiddenItems", [
+            "org.kde.plasma.networkmanagement",
+            "org.kde.plasma.volume",
+            "org.kde.plasma.battery",
+            "org.kde.plasma.brightness",
+            "org.kde.plasma.bluetooth"
+        ]);
+    }
+}
+panel.addWidget("org.cripsos.quicksettings");
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", true);

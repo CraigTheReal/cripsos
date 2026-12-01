@@ -11,8 +11,14 @@ Saját, játékra hangolt Linux disztribúció **Arch Linux** alapon.
 
 ![Bejelentkezés](docs/bejelentkezes.jpg)
 
-> A képek az elkészült felületek előnézetei (minta adatokkal). Az asztal maga csak a
-> rendszerben látható, a lefordított ISO-ból.
+![Asztal – látványterv](docs/asztal-latvanyterv.jpg)
+
+> Az asztalról ez **látványterv** (a valódi a lefordított rendszerben látható); a gyorsbeállítások
+> panel és a többi felület képe a valódi felületről készült, minta adatokkal.
+
+**A tálca:** bal szélen a CripsOS logó (Start menü) és a keresés, középen a programok, jobb oldalt
+a tálcaikonok, a **gyorsbeállítások** (Wi-Fi, Bluetooth, repülő mód, éjszakai fény, teljesítmény mód,
+képernyőkép, fényerő, hangerő, akku, zárolás, beállítások, kikapcsolás), az óra és az „Asztal megjelenítése”.
 
 ## Mi van benne?
 
@@ -26,6 +32,7 @@ Saját, játékra hangolt Linux disztribúció **Arch Linux** alapon.
 | **Emulátorok** | RetroArch (NES, SNES, Mega Drive, GBA, PS1, N64, Dreamcast magokkal), Dolphin, PPSSPP, mGBA, PCSX2, melonDS |
 | **Iroda és média** | Firefox, LibreOffice (magyarul), VLC, Elisa, GIMP, Okular |
 | **Fejlesztés** | Code – OSS, Git, GitHub CLI, Docker, Node.js, Python |
+| **Gyorsbeállítások** | saját tálca-panel (`org.cripsos.quicksettings`), a Windows gyorsbeállításai mintájára |
 | **CripsOS Center** | saját vezérlőközpont (a Windows Gépház mintájára: bal oldalt navigáció, áttetsző háttér): rendszerinfó, alkalmazás-telepítő, driverek, frissítés, pillanatképek, játékbeállítások, tálca stílusa, gyorsbillentyűk |
 | **Telepítő** | grafikus, a Windows telepítőhöz hasonló lépésekkel: hálózat → lemez → fiók → összegzés → telepítés |
 | **Nyelv** | magyar felület, magyar billentyűzet, Europe/Budapest |

@@ -1,7 +1,7 @@
-// CripsOS alap asztal-elrendezés – Windows 11-szerű:
-// teljes szélességű tálca alul, Start + keresés + programok középen,
-// jobbra tálcaikonok, óra/dátum két sorban és "Asztal megjelenítése" a sarokban.
-// (A CripsOS Centerben átváltható Windows 10-es, balra igazított tálcára.)
+// CripsOS alap asztal-elrendezés – Windows-szerű:
+// teljes szélességű tálca alul, bal szélen a CripsOS logó (Start menü),
+// középen a programok, jobb oldalt a tálcaikonok, a gyorsbeállítások
+// (Wi-Fi, Bluetooth, hangerő, fényerő…), az óra és az "Asztal megjelenítése".
 var WALLPAPER = "file:///usr/share/wallpapers/CripsOS/contents/images/3840x2160.png";
 
 var panel = new Panel;
@@ -10,9 +10,8 @@ panel.height = 2 * Math.floor(gridUnit * 2.4 / 2);
 panel.floating = false;
 panel.lengthMode = "fill";
 panel.hiding = "none";
-var spacerL = panel.addWidget("org.kde.plasma.panelspacer");
-spacerL.currentConfigGroup = ["General"];
-spacerL.writeConfig("expanding", true);
+
+// bal szélen: CripsOS logó = Start menü
 var kickoff = panel.addWidget("org.kde.plasma.kickoff");
 kickoff.currentConfigGroup = ["Shortcuts"];
 kickoff.writeConfig("global", "Alt+F1");
@@ -22,6 +21,10 @@ kickoff.writeConfig("favoritesDisplay", 0);
 kickoff.writeConfig("applicationsDisplay", 1);
 kickoff.writeConfig("showActionButtonCaptions", true);
 panel.addWidget("org.kde.milou");
+var spacerL = panel.addWidget("org.kde.plasma.panelspacer");
+spacerL.currentConfigGroup = ["General"];
+spacerL.writeConfig("expanding", true);
+// programok (rögzített és futó)
 var tasks = panel.addWidget("org.kde.plasma.icontasks");
 tasks.currentConfigGroup = ["General"];
 tasks.writeConfig("launchers", [
@@ -37,7 +40,25 @@ tasks.writeConfig("fill", false);
 var spacerR = panel.addWidget("org.kde.plasma.panelspacer");
 spacerR.currentConfigGroup = ["General"];
 spacerR.writeConfig("expanding", true);
-panel.addWidget("org.kde.plasma.systemtray");
+
+// jobb oldal: tálcaikonok (a hálózat/hang/akku a gyorsbeállításokba költözik),
+// gyorsbeállítások gomb, óra, asztal megjelenítése
+var tray = panel.addWidget("org.kde.plasma.systemtray");
+var trayId = tray.readConfig("SystrayContainmentId");
+if (trayId) {
+    var trayCont = desktopById(trayId);
+    if (trayCont) {
+        trayCont.currentConfigGroup = ["General"];
+        trayCont.writeConfig("hiddenItems", [
+            "org.kde.plasma.networkmanagement",
+            "org.kde.plasma.volume",
+            "org.kde.plasma.battery",
+            "org.kde.plasma.brightness",
+            "org.kde.plasma.bluetooth"
+        ]);
+    }
+}
+panel.addWidget("org.cripsos.quicksettings");
 var clock = panel.addWidget("org.kde.plasma.digitalclock");
 clock.currentConfigGroup = ["Appearance"];
 clock.writeConfig("showDate", true);
@@ -46,7 +67,7 @@ clock.writeConfig("dateFormat", "shortDate");
 clock.writeConfig("use24hFormat", 2);
 panel.addWidget("org.kde.plasma.showdesktop");
 
-// Asztal: háttérkép + ikonok az asztalon
+// asztal: háttérkép + ikonok az asztalon
 var all = desktops();
 for (var i = 0; i < all.length; i++) {
     var d = all[i];

@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [ { "Name": "CripsOS" } ],
+        "Category": "System Information",
+        "Description": "Wi-Fi, Bluetooth, hangerő, fényerő és energia egy helyen – mint a Windows gyorsbeállításai",
+        "Icon": "preferences-system",
+        "Id": "org.cripsos.quicksettings",
+        "License": "GPL-2.0+",
+        "Name": "CripsOS gyorsbeállítások",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
