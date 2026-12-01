@@ -1,8 +1,0 @@
-[Common]
-OutlineCloseButton=false
-ShadowSize=ShadowLarge
-ShadowStrength=180
-
-[Windeco]
-DrawBorderOnMaximizedWindows=false
-TitleAlignment=AlignLeft

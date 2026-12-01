@@ -57,10 +57,20 @@ def human_uptime():
     return " ".join(parts[:2])
 
 
+def fullname():
+    try:
+        import pwd
+        gecos = pwd.getpwuid(os.getuid()).pw_gecos.split(",")[0].strip()
+        return gecos or os.environ.get("USER", "")
+    except Exception:
+        return os.environ.get("USER", "")
+
+
 class Bridge(QObject):
     taskOutput = Signal(str)
     taskDone = Signal(int)
     updatesReady = Signal(int)
+    installProgress = Signal(int, str)
 
     def __init__(self, window):
         super().__init__()
@@ -116,6 +126,7 @@ class Bridge(QObject):
         return json.dumps({
             "host": socket.gethostname(),
             "user": os.environ.get("USER", ""),
+            "fullname": fullname(),
             "os": f'{osr.get("PRETTY_NAME", "CripsOS")} (rolling)',
             "kernel": os.uname().release,
             "cpu": f"{cpu} ({threads} szál)" if threads else cpu,
@@ -271,6 +282,82 @@ class Bridge(QObject):
             self.taskDone.emit(127)
 
 
+class InstallerBridge(Bridge):
+    """A grafikus telepítő háttere (cripsos-center --installer)."""
+
+    @Slot(result=str)
+    def env(self):
+        return json.dumps({
+            "bootmode": "uefi" if Path("/sys/firmware/efi/efivars").exists() else "bios",
+            "live": "archisobasedir" in Path("/proc/cmdline").read_text(),
+        })
+
+    @Slot(result=str)
+    def checkOnline(self):
+        ok = subprocess.run(["curl", "-fsS", "--max-time", "8", "-o", "/dev/null", "https://archlinux.org"]).returncode == 0
+        return json.dumps({"online": ok})
+
+    @Slot(result=str)
+    def disks(self):
+        try:
+            data = json.loads(sh(["lsblk", "-J", "-b", "-d", "-p", "-o", "NAME,SIZE,MODEL,TRAN,TYPE,RO,RM"]))
+        except Exception:
+            return json.dumps([])
+        boot_src = sh(["findmnt", "-no", "SOURCE", "/run/archiso/bootmnt"])
+        boot_dev = sh(["lsblk", "-npo", "PKNAME", boot_src]).splitlines()[0] if boot_src else ""
+        out = []
+        for d in data.get("blockdevices", []):
+            name = d.get("name", "")
+            if d.get("type") != "disk" or str(d.get("ro")) in ("1", "True", "true"):
+                continue
+            if name in (boot_dev, boot_src) or name.startswith(("/dev/zram", "/dev/loop", "/dev/sr")):
+                continue
+            size = int(d.get("size") or 0)
+            if size < 20 * 10**9:  # 20 GB alatt nem fér el
+                continue
+            parts = len([l for l in sh(["lsblk", "-lnpo", "TYPE", name]).splitlines() if l.strip() == "part"])
+            out.append({
+                "name": name,
+                "size": f"{size / 10**9:,.0f} GB".replace(",", " "),
+                "model": (d.get("model") or "").strip(),
+                "tran": d.get("tran") or "",
+                "parts": parts,
+            })
+        return json.dumps(out)
+
+    @Slot(str)
+    def startInstall(self, cfg_json):
+        if self.proc is not None:
+            return
+        cfg_path = Path("/tmp/cripsos-install.json")
+        fd = os.open(cfg_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write(cfg_json)
+        self.proc = QProcess(self)
+        self.proc.setProcessChannelMode(QProcess.MergedChannels)
+        self.proc.readyReadStandardOutput.connect(self._read_install)
+        self.proc.finished.connect(self._done)
+        self.proc.errorOccurred.connect(self._error)
+        self.proc.start("pkexec", ["/usr/local/bin/cripsos-install", "--auto", str(cfg_path)])
+
+    def _read_install(self):
+        data = bytes(self.proc.readAllStandardOutput()).decode(errors="replace")
+        data = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", data)
+        rest = []
+        for line in data.replace("\r", "\n").split("\n"):
+            m = re.match(r"@@PROGRESS (\d+) (.*)", line)
+            if m:
+                self.installProgress.emit(int(m.group(1)), m.group(2))
+            else:
+                rest.append(line)
+        self.taskOutput.emit("\n".join(rest))
+
+    @Slot(result=str)
+    def reboot(self):
+        subprocess.Popen(["systemctl", "reboot"])
+        return json.dumps({"ok": True})
+
+
 class Page(QWebEnginePage):
     def javaScriptConsoleMessage(self, level, message, line, source):
         if os.environ.get("CRIPSOS_DEBUG"):
@@ -292,10 +379,11 @@ def main():
     app.setDesktopFileName("cripsos-center")
     app.setWindowIcon(QIcon.fromTheme("cripsos", QIcon("/usr/share/cripsos/logo.svg")))
 
+    installer = "--installer" in sys.argv[1:]
     win = QMainWindow()
-    win.setWindowTitle("CripsOS Center")
-    win.resize(1440, 880)
-    win.setMinimumSize(1100, 680)
+    win.setWindowTitle("CripsOS telepítése" if installer else "CripsOS Center")
+    win.resize(1280, 800) if installer else win.resize(1360, 860)
+    win.setMinimumSize(980, 640)
 
     view = QWebEngineView(win)
     page = Page(view)
@@ -306,18 +394,21 @@ def main():
     s.setAttribute(QWebEngineSettings.LocalContentCanAccessRemoteUrls, False)
     view.setContextMenuPolicy(Qt.NoContextMenu)
 
-    bridge = Bridge(win)
+    bridge = (InstallerBridge if installer else Bridge)(win)
     channel = QWebChannel(page)
     channel.registerObject("bridge", bridge)
     page.setWebChannel(channel)
 
-    url = QUrl.fromLocalFile(str(HERE / "index.html"))
+    url = QUrl.fromLocalFile(str(HERE / ("installer.html" if installer else "index.html")))
     start = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--page=")), None)
     if start:
         url.setQuery(f"page={start}")
     view.setUrl(url)
     win.setCentralWidget(view)
-    win.show()
+    if installer:
+        win.showMaximized()
+    else:
+        win.show()
     sys.exit(app.exec())
 
 

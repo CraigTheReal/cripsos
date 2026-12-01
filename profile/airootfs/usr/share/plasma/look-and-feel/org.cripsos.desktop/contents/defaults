@@ -5,7 +5,7 @@ widgetStyle=Breeze
 ColorScheme=CripsOS
 
 [kdeglobals][Icons]
-Theme=breeze-dark
+Theme=Fluent-yellow-dark
 
 [plasmarc][Theme]
 name=default
@@ -14,17 +14,19 @@ name=default
 Theme=org.cripsos.desktop
 
 [kcminputrc][Mouse]
-cursorTheme=breeze_cursors
+cursorTheme=Fluent-dark-cursors
 
 [kwinrc][WindowSwitcher]
-LayoutName=org.kde.breeze.desktop
+LayoutName=thumbnail_grid
 
 [kwinrc][DesktopSwitcher]
 LayoutName=org.kde.breeze.desktop
 
 [kwinrc][org.kde.kdecoration2]
-library=org.kde.breeze
-theme=Breeze
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__CripsOS
+ButtonsOnLeft=M
+ButtonsOnRight=IAX
 
 [Wallpaper]
 Image=CripsOS

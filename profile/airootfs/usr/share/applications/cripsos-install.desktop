@@ -2,8 +2,12 @@
 Type=Application
 Name=CripsOS telepítése
 Comment=A CripsOS telepítése a számítógépre
-Exec=konsole --profile CripsOS -e sudo /usr/local/bin/cripsos-install
+Exec=cripsos-center --installer
 Icon=cripsos
 Terminal=false
 Categories=System;
-NoDisplay=false
+Actions=text;
+
+[Desktop Action text]
+Name=Szöveges telepítő (terminálban)
+Exec=konsole --profile CripsOS -e sudo /usr/local/bin/cripsos-install

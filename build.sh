@@ -29,7 +29,7 @@ die()  { printf '\033[1;31mHIBA: %s\033[0m\n' "$*" >&2; exit 1; }
 # ---------------------------------------------------------------- eszközök
 log "Build eszközök telepítése"
 pacman-key --init >/dev/null 2>&1 || true
-pacman -Sy --needed --noconfirm archiso grub fontconfig python >/dev/null
+pacman -Sy --needed --noconfirm archiso grub fontconfig python curl >/dev/null
 
 # ---------------------------------------------------------------- profil másolása
 log "Profil előkészítése: $PROFILE"
@@ -86,6 +86,27 @@ printf '%s\n' "$BASE" "$INSTALLED" "$DESKTOP" "$DRIVERS" "$GAMING" "$EMU" "$OFFI
 cp "$PKGDIR/flatpak.list" "$AIR/usr/share/cripsos/flatpak.list"
 echo "  live ISO: $(wc -l < "$PROFILE/packages.x86_64") csomag"
 echo "  telepített rendszer: $(wc -l < "$AIR/usr/share/cripsos/packages-installed.txt") csomag"
+
+# ---------------------------------------------------------------- Windows-szerű ikonok
+# Fluent ikon- és kurzortéma (GPL-3.0, github.com/vinceliuice/Fluent-icon-theme),
+# rögzített verzióval, hogy a build megismételhető legyen.
+FLUENT_REV=${FLUENT_REV:-c8a244f571ef8fb47812bdc9dbce76546cedce69}
+log "Fluent ikontéma letöltése ($FLUENT_REV)"
+FL=$WORK/fluent
+mkdir -p "$FL"
+if curl -fsSL "https://github.com/vinceliuice/Fluent-icon-theme/archive/$FLUENT_REV.tar.gz" | tar -xz -C "$FL" --strip-components=1; then
+    install -d "$AIR/usr/share/icons"
+    (cd "$FL" && bash ./install.sh -d "$AIR/usr/share/icons" yellow >/dev/null)
+    cp -r "$FL/cursors/dist" "$AIR/usr/share/icons/Fluent-cursors"
+    cp -r "$FL/cursors/dist-dark" "$AIR/usr/share/icons/Fluent-dark-cursors"
+    ls -d "$AIR"/usr/share/icons/Fluent* | sed 's|.*/|  |'
+else
+    warn "a Fluent ikontéma nem tölthető le – Breeze ikonok lesznek"
+    sed -i 's/Fluent-yellow-dark/breeze-dark/' "$AIR/etc/xdg/kdeglobals" \
+        "$AIR/usr/share/plasma/look-and-feel/org.cripsos.desktop/contents/defaults"
+    sed -i 's/Fluent-dark-cursors/breeze_cursors/' "$AIR/etc/xdg/kcminputrc" "$AIR/etc/sddm.conf.d/10-cripsos.conf" \
+        "$AIR/usr/share/plasma/look-and-feel/org.cripsos.desktop/contents/defaults"
+fi
 
 # ---------------------------------------------------------------- betűtípus
 # Ha a branding/fonts mappában van saját betűtípus (pl. Gilroy), az lesz a rendszerbetű.

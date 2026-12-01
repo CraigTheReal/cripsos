@@ -37,11 +37,17 @@ msg()   { whiptail --title "$TITLE" --msgbox "$1" 0 0 </dev/tty >/dev/tty 2>&1; 
 ask()   { whiptail --title "$TITLE" --yesno "$1" 0 0 </dev/tty >/dev/tty 2>&1; }
 input() { whiptail --title "$TITLE" --inputbox "$1" 0 60 "${2:-}" 3>&1 1>/dev/tty 2>&3 </dev/tty; }
 pass()  { whiptail --title "$TITLE" --passwordbox "$1" 0 60 3>&1 1>/dev/tty 2>&3 </dev/tty; }
-step()  { printf '\n\033[1;38;2;22;253;173m==>\033[0m \033[1m%s\033[0m\n' "$*" | tee -a "$LOG"; }
+step()  {
+    STEP_NO=$((STEP_NO + 1))
+    printf '\n\033[1;38;2;22;253;173m==>\033[0m \033[1m%s\033[0m\n' "$*" | tee -a "$LOG"
+    # a grafikus telepítő ebből rajzolja a folyamatjelzőt
+    (( AUTO )) && printf '@@PROGRESS %d %s\n' $(( STEP_NO * 100 / STEP_TOTAL > 99 ? 99 : STEP_NO * 100 / STEP_TOTAL )) "$*"
+    return 0
+}
 fail()  {
     echo -e "\n\033[1;31mHIBA:\033[0m $*" | tee -a "$LOG"
     echo "A teljes napló: $LOG"
-    read -rp "Nyomj Entert a kilépéshez…" _
+    (( AUTO )) || read -rp "Nyomj Entert a kilépéshez…" _
     exit 1
 }
 trap 'fail "váratlan hiba a(z) $LINENO. sorban (parancs: $BASH_COMMAND)"' ERR
@@ -50,12 +56,34 @@ chroot_run() { arch-chroot "$TARGET" "$@"; }
 [[ $EUID -eq 0 ]] || exec sudo "$0" "$@"
 : > "$LOG"
 
+# --auto <config.json>: a grafikus telepítő (CripsOS Center --installer) hívja, kérdések nélkül
+AUTO=0
+if [[ ${1:-} == --auto ]]; then
+    AUTO=1
+    CFG=${2:?hiányzik a konfigurációs fájl}
+    [[ -f $CFG ]] || { echo "nincs ilyen fájl: $CFG"; exit 1; }
+    eval "$(python3 - "$CFG" <<'PY'
+import json, shlex, sys
+c = json.load(open(sys.argv[1]))
+for k, v in (("DISK", "disk"), ("FULLNAME", "fullname"), ("USERNAME", "username"), ("PW1", "password"),
+             ("HOSTNAME_", "hostname"), ("TZONE", "timezone")):
+    print(f"{k}={shlex.quote(str(c.get(v, '')))}")
+PY
+)"
+    rm -f "$CFG"
+    PW2=$PW1
+    TZONE=${TZONE:-Europe/Budapest}
+fi
+STEP_NO=0
+STEP_TOTAL=17
+
 # ---------------- ellenőrzések ----------------
 [[ -f $PKGLIST ]] || fail "hiányzik a csomaglista: $PKGLIST"
 [[ -f $FILELIST ]] || fail "hiányzik a fájllista: $FILELIST"
 
 if [[ -d /sys/firmware/efi/efivars ]]; then BOOTMODE=uefi; else BOOTMODE=bios; fi
 
+if (( AUTO == 0 )); then
 msg "Üdv a CripsOS telepítőben!
 
 A telepítés lépései:
@@ -130,6 +158,17 @@ ask "Összefoglaló
   Nyelv:      magyar, magyar billentyűzet
 
 Indulhat a telepítés?" || exit 0
+
+else
+    # automatikus mód: ellenőrzések a kérdések helyett
+    [[ -b $DISK ]] || fail "nincs ilyen lemez: $DISK"
+    [[ $HOSTNAME_ =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] || fail "érvénytelen gépnév: $HOSTNAME_"
+    [[ $USERNAME =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || fail "érvénytelen felhasználónév: $USERNAME"
+    [[ -n $PW1 ]] || fail "üres jelszó"
+    [[ -f /usr/share/zoneinfo/$TZONE ]] || fail "ismeretlen időzóna: $TZONE"
+    curl -fsS --max-time 10 -o /dev/null https://archlinux.org || fail "nincs internetkapcsolat"
+    timedatectl set-ntp true 2>/dev/null || true
+fi
 
 exec > >(tee -a "$LOG") 2>&1
 
@@ -298,6 +337,7 @@ done
 
 step "Kész!"
 sync
+(( AUTO )) && { echo "@@PROGRESS 100 Kész"; umount -R "$TARGET" || true; exit 0; }
 if ask "A CripsOS telepítése befejeződött! 🎉
 
 Az első indítás után a háttérben még települnek a Flathub alkalmazások (Heroic, ProtonUp-Qt, emulátorok) – ehhez internet kell.

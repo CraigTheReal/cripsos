@@ -6,7 +6,6 @@
 /etc/xdg/ksplashrc
 /etc/xdg/plasmarc
 /etc/xdg/kwinrc
-/etc/xdg/breezerc
 /etc/xdg/kxkbrc
 /etc/xdg/plasma-localerc
 /etc/xdg/konsolerc
@@ -34,3 +33,9 @@
 /usr/share/applications/cripsos-center.desktop
 /usr/share/polkit-1/actions/org.cripsos.helper.policy
 /usr/share/fonts/cripsos
+/usr/share/aurorae/themes/CripsOS
+/usr/share/icons/Fluent-yellow
+/usr/share/icons/Fluent-yellow-dark
+/usr/share/icons/Fluent-yellow-light
+/usr/share/icons/Fluent-cursors
+/usr/share/icons/Fluent-dark-cursors

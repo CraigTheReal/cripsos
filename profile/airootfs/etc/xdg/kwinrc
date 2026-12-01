@@ -1,12 +1,23 @@
 [org.kde.kdecoration2]
-library=org.kde.breeze
-theme=Breeze
-BorderSize=None
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__CripsOS
+ButtonsOnLeft=M
+ButtonsOnRight=IAX
+BorderSize=Normal
 BorderSizeAuto=false
 
 [Plugins]
 blurEnabled=true
+wobblywindowsEnabled=false
 
 [Effect-blur]
-BlurStrength=8
-NoiseStrength=2
+BlurStrength=10
+NoiseStrength=3
+
+[Windows]
+# Windows-szerű: ablak a képernyő szélére húzva félképernyős lesz
+ElectricBorderTiling=true
+ElectricBorderMaximize=true
+
+[TabBox]
+LayoutName=thumbnail_grid
