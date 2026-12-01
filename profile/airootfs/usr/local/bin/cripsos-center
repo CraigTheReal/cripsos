@@ -1,0 +1,3 @@
+#!/bin/sh
+# CripsOS Center indító
+exec /usr/bin/python3 /usr/share/cripsos/center/center.py "$@"

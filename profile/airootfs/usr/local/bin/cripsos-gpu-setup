@@ -1,0 +1,160 @@
+#!/usr/bin/env bash
+# CripsOS videókártya-felismerés és driver telepítés
+#
+#   cripsos-gpu-setup --detect        emberi olvasásra
+#   cripsos-gpu-setup --detect-json   a CripsOS Centernek
+#   cripsos-gpu-setup --install       ajánlott driverek telepítése (root)
+#
+# AMD és Intel: nyílt Mesa driver (RADV / ANV), 32 és 64 bit.
+# NVIDIA GTX 16xx / RTX 20xx és újabb: zárt NVIDIA driver (nvidia-open-dkms).
+# NVIDIA GTX 10xx és régebbi: a 590-es drivertől már nem támogatott; ezekhez
+# a CripsOS a nyílt nouveau + NVK drivert használja (a zárt 580xx csak AUR-ból).
+set -uo pipefail
+
+mode=${1:---detect}
+
+# "busz|gyártóID|eszközID|név|driver" soronként
+list_gpus() {
+    local slot vendor device name drv
+    while read -r slot; do
+        [[ -n $slot ]] || continue
+        vendor=$(cat "/sys/bus/pci/devices/0000:$slot/vendor" 2>/dev/null || echo "")
+        device=$(cat "/sys/bus/pci/devices/0000:$slot/device" 2>/dev/null || echo "")
+        name=$(lspci -s "$slot" -mm 2>/dev/null | awk -F'"' '{print $6}')
+        drv=$(basename "$(readlink -f "/sys/bus/pci/devices/0000:$slot/driver" 2>/dev/null)" 2>/dev/null)
+        [[ $drv == "driver" || -z $drv ]] && drv="nincs"
+        printf '%s|%s|%s|%s|%s\n' "$slot" "${vendor#0x}" "${device#0x}" "$name" "$drv"
+    done < <(lspci -mm -n 2>/dev/null | awk -F'"' '$2 ~ /^03(00|02|80)$/ {split($1,a," "); print a[1]}')
+}
+
+vendor_key() {
+    case $1 in
+        1002) echo amd ;;
+        10de) echo nvidia ;;
+        8086) echo intel ;;
+        *) echo other ;;
+    esac
+}
+
+# Turing (GTX 16xx, RTX 20xx) vagy újabb NVIDIA? A nyílt kernelmodul ezeket támogatja.
+nvidia_is_modern() {
+    local name=$1
+    [[ $name =~ (RTX|GTX[[:space:]]+16|TU1[0-9]{2}|GA1[0-9]{2}|AD1[0-9]{2}|GB[0-9]{3}|GH1[0-9]{2}|\[?Quadro[[:space:]]+T|A[0-9]{3,4}|L[0-9]{1,2}[[:space:]]) ]]
+}
+
+recommendation() {
+    local vkey=$1 name=$2
+    case $vkey in
+        amd) echo "Mesa (RADV) – nyílt forrású|amdgpu" ;;
+        intel) echo "Mesa (ANV) – nyílt forrású|i915 xe" ;;
+        nvidia)
+            if nvidia_is_modern "$name"; then
+                echo "NVIDIA zárt driver (nvidia-open)|nvidia"
+            else
+                echo "nouveau + NVK – nyílt forrású (régebbi kártya)|nouveau"
+            fi
+            ;;
+        *) echo "Alap driver|" ;;
+    esac
+}
+
+detect_json() {
+    local first=1
+    printf '{"gpus":['
+    while IFS='|' read -r slot ven _dev name drv; do
+        local vkey rec rtext rdrv ok=false
+        vkey=$(vendor_key "$ven")
+        rec=$(recommendation "$vkey" "$name")
+        rtext=${rec%%|*}; rdrv=${rec#*|}
+        for d in $rdrv; do [[ $drv == "$d" ]] && ok=true; done
+        [[ -z $rdrv ]] && ok=true
+        # a Vulkan meghajtónak is telepítve kell lennie
+        case $vkey in
+            amd) pacman -Q vulkan-radeon lib32-vulkan-radeon &>/dev/null || ok=false ;;
+            intel) pacman -Q vulkan-intel lib32-vulkan-intel &>/dev/null || ok=false ;;
+            nvidia) if [[ $rdrv == nvidia ]]; then pacman -Q nvidia-utils lib32-nvidia-utils &>/dev/null || ok=false; fi ;;
+        esac
+        name=${name//\"/\'}
+        [[ $first -eq 1 ]] || printf ','
+        first=0
+        printf '{"slot":"%s","vendor":"%s","name":"%s","driver":"%s","recommended":"%s","ok":%s}' \
+            "$slot" "$vkey" "$name" "$drv" "$rtext" "$ok"
+    done < <(list_gpus)
+    printf ']}\n'
+}
+
+kernel_headers() {
+    local pkgs=() base
+    for f in /usr/lib/modules/*/pkgbase; do
+        [[ -f $f ]] || continue
+        base=$(<"$f")
+        pkgs+=("${base}-headers")
+    done
+    printf '%s\n' "${pkgs[@]}" | sort -u
+}
+
+install_drivers() {
+    [[ $EUID -eq 0 ]] || { echo "HIBA: root jog szükséges" >&2; exit 1; }
+    local pkgs=(mesa lib32-mesa vulkan-icd-loader lib32-vulkan-icd-loader vulkan-tools)
+    local nvidia_modern=0 nvidia_legacy=0
+    while IFS='|' read -r slot ven _dev name drv; do
+        case $(vendor_key "$ven") in
+            amd)
+                echo "→ AMD: $name"
+                pkgs+=(vulkan-radeon lib32-vulkan-radeon)
+                ;;
+            intel)
+                echo "→ Intel: $name"
+                pkgs+=(vulkan-intel lib32-vulkan-intel intel-media-driver)
+                ;;
+            nvidia)
+                if nvidia_is_modern "$name"; then
+                    echo "→ NVIDIA (zárt driver): $name"
+                    nvidia_modern=1
+                else
+                    echo "→ NVIDIA (régebbi, nyílt nouveau + NVK): $name"
+                    nvidia_legacy=1
+                fi
+                ;;
+            *) echo "→ Egyéb kártya: $name (alap driver)" ;;
+        esac
+    done < <(list_gpus)
+
+    if (( nvidia_modern )); then
+        mapfile -t headers < <(kernel_headers)
+        pkgs+=(nvidia-open-dkms nvidia-utils lib32-nvidia-utils nvidia-settings libva-nvidia-driver "${headers[@]}")
+    elif (( nvidia_legacy )); then
+        pkgs+=(vulkan-nouveau lib32-vulkan-nouveau)
+    fi
+
+    echo "==> Csomagok telepítése: ${pkgs[*]}"
+    pacman -S --needed --noconfirm "${pkgs[@]}" || exit $?
+
+    if (( nvidia_modern )); then
+        echo "==> NVIDIA beállítása"
+        # a nouveau ne töltődjön be az initramfs-ből
+        if [[ -f /etc/mkinitcpio.conf ]] && grep -q '^HOOKS=.* kms' /etc/mkinitcpio.conf; then
+            sed -i -E '/^HOOKS=/ s/ kms//' /etc/mkinitcpio.conf
+        fi
+        install -Dm644 /dev/stdin /etc/modprobe.d/cripsos-nvidia.conf <<'EOF'
+# CripsOS: NVIDIA – kernel módbeállítás (Wayland) és memóriamentés alváskor
+options nvidia_drm modeset=1 fbdev=1
+options nvidia NVreg_PreserveVideoMemoryAllocations=1
+EOF
+        systemctl enable nvidia-suspend.service nvidia-hibernate.service nvidia-resume.service 2>/dev/null || true
+        mkinitcpio -P || true
+    fi
+    echo "==> Kész. Indítsd újra a gépet, hogy az új driver betöltődjön."
+}
+
+case $mode in
+    --detect-json) detect_json ;;
+    --detect)
+        while IFS='|' read -r slot ven _dev name drv; do
+            rec=$(recommendation "$(vendor_key "$ven")" "$name")
+            printf '%s  %s\n    használt driver: %s\n    ajánlott: %s\n' "$slot" "$name" "$drv" "${rec%%|*}"
+        done < <(list_gpus)
+        ;;
+    --install) install_drivers ;;
+    *) echo "Használat: $0 --detect | --detect-json | --install" >&2; exit 2 ;;
+esac

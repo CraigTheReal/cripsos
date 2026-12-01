@@ -1,0 +1,22 @@
+# Játék
+lib32-pipewire
+steam
+lutris
+wine
+wine-mono
+wine-gecko
+winetricks
+gamemode
+lib32-gamemode
+mangohud
+lib32-mangohud
+gamescope
+goverlay
+umu-launcher
+gst-plugins-good
+gst-plugins-bad
+gst-plugins-ugly
+gst-libav
+lib32-gst-plugins-base
+lib32-gst-plugins-good
+game-devices-udev

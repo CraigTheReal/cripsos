@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# CripsOS live: "cripsos" felhasználó jelszó nélkül, automatikus belépéssel (csak a live ISO-n fut)
+set -euo pipefail
+user=cripsos
+if ! id "$user" &>/dev/null; then
+    groups=wheel,audio,video,input,storage,network
+    for g in docker gamemode; do getent group "$g" >/dev/null && groups+=",$g"; done
+    useradd -m -u 1000 -G "$groups" -s /bin/bash -c "CripsOS Live" "$user"
+    passwd -d "$user" >/dev/null
+fi
+home=/home/$user
+install -d -o "$user" -g "$user" "$home/Asztal"
+cp /usr/share/applications/cripsos-install.desktop "$home/Asztal/" 2>/dev/null || true
+chown "$user:$user" "$home"/Asztal/*.desktop 2>/dev/null || true
+chmod +x "$home"/Asztal/*.desktop 2>/dev/null || true
+# XDG mappák magyar névvel
+sudo -u "$user" LANG=hu_HU.UTF-8 xdg-user-dirs-update 2>/dev/null || true

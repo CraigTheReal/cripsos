@@ -1,0 +1,13 @@
+[Unit]
+Description=CripsOS live felhasználó létrehozása
+ConditionKernelCommandLine=archisobasedir
+Before=display-manager.service systemd-user-sessions.service
+After=systemd-sysusers.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/cripsos-live-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

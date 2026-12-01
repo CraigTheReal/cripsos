@@ -1,0 +1,75 @@
+{
+  "categories": [
+    {
+      "id": "games",
+      "title": "Játék",
+      "icon": "i-game",
+      "items": [
+        { "id": "steam", "name": "Steam", "kind": "pacman", "pkgs": ["steam"], "desktop": "steam.desktop", "desc": "A Valve játékboltja és indítója. A Proton segítségével a Windowsos játékok nagy része is fut." },
+        { "id": "lutris", "name": "Lutris", "kind": "pacman", "pkgs": ["lutris"], "desktop": "net.lutris.Lutris.desktop", "desc": "Egy helyen kezeli a Battle.net, EA, Ubisoft és egyéb indítókat, emulátorokat és Wine-os játékokat." },
+        { "id": "heroic", "name": "Heroic", "kind": "flatpak", "pkgs": ["com.heroicgameslauncher.hgl"], "desktop": "com.heroicgameslauncher.hgl.desktop", "desc": "Epic Games, GOG és Amazon Prime Gaming játékok indítója." },
+        { "id": "protonup", "name": "ProtonUp-Qt", "kind": "flatpak", "pkgs": ["net.davidotek.pupgui2"], "desktop": "net.davidotek.pupgui2.desktop", "desc": "Proton-GE és Wine-GE telepítése egy kattintással, ha egy játék a sima Protonnal nem indul." },
+        { "id": "bottles", "name": "Bottles", "kind": "flatpak", "pkgs": ["com.usebottles.bottles"], "desktop": "com.usebottles.bottles.desktop", "desc": "Windowsos programok futtatása külön, egymástól elzárt Wine-környezetekben." },
+        { "id": "discord", "name": "Discord", "kind": "flatpak", "pkgs": ["com.discordapp.Discord"], "desktop": "com.discordapp.Discord.desktop", "desc": "Hang- és szöveges csevegés játék közben." },
+        { "id": "goverlay", "name": "GOverlay", "kind": "pacman", "pkgs": ["goverlay"], "desktop": "io.github.benjamimgois.goverlay.desktop", "desc": "Grafikus beállító a MangoHud teljesítményfedvényhez (FPS, hőmérséklet, terhelés)." },
+        { "id": "gamescope", "name": "Gamescope", "kind": "pacman", "pkgs": ["gamescope"], "desc": "A Steam Deck kompozitora: felskálázás (FSR), FPS-korlát és HDR egy-egy játékhoz. Steamben indítási opcióként használható." }
+      ]
+    },
+    {
+      "id": "emu",
+      "title": "Emulátorok",
+      "icon": "i-layers",
+      "items": [
+        { "id": "retroarch", "name": "RetroArch", "kind": "pacman", "pkgs": ["retroarch", "retroarch-assets-ozone", "libretro-core-info"], "desktop": "com.libretro.RetroArch.desktop", "desc": "Egy felület sok régi konzolhoz: NES, SNES, Mega Drive, GBA, PlayStation, N64 és mások." },
+        { "id": "dolphin-emu", "name": "Dolphin", "kind": "pacman", "pkgs": ["dolphin-emu"], "desktop": "dolphin-emu.desktop", "desc": "Nintendo GameCube és Wii emulátor." },
+        { "id": "ppsspp", "name": "PPSSPP", "kind": "pacman", "pkgs": ["ppsspp"], "desktop": "ppsspp.desktop", "desc": "PlayStation Portable emulátor." },
+        { "id": "mgba", "name": "mGBA", "kind": "pacman", "pkgs": ["mgba-qt"], "desktop": "io.mgba.mGBA.desktop", "desc": "Game Boy, Game Boy Color és Game Boy Advance emulátor." },
+        { "id": "pcsx2", "name": "PCSX2", "kind": "flatpak", "pkgs": ["net.pcsx2.PCSX2"], "desktop": "net.pcsx2.PCSX2.desktop", "desc": "PlayStation 2 emulátor." },
+        { "id": "melonds", "name": "melonDS", "kind": "flatpak", "pkgs": ["net.kuribo64.melonDS"], "desktop": "net.kuribo64.melonDS.desktop", "desc": "Nintendo DS emulátor." },
+        { "id": "azahar", "name": "Azahar", "kind": "flatpak", "pkgs": ["org.azahar_emu.Azahar"], "desktop": "org.azahar_emu.Azahar.desktop", "desc": "Nintendo 3DS emulátor." },
+        { "id": "rpcs3", "name": "RPCS3", "kind": "flatpak", "pkgs": ["net.rpcs3.RPCS3"], "desktop": "net.rpcs3.RPCS3.desktop", "desc": "PlayStation 3 emulátor. Erős processzort igényel." }
+      ]
+    },
+    {
+      "id": "office",
+      "title": "Iroda",
+      "icon": "i-job",
+      "items": [
+        { "id": "firefox", "name": "Firefox", "kind": "pacman", "pkgs": ["firefox", "firefox-i18n-hu"], "desktop": "firefox.desktop", "desc": "Webböngésző, magyar nyelvvel." },
+        { "id": "libreoffice", "name": "LibreOffice", "kind": "pacman", "pkgs": ["libreoffice-fresh", "libreoffice-fresh-hu"], "desktop": "libreoffice-startcenter.desktop", "desc": "Szövegszerkesztő, táblázatkezelő és bemutatókészítő. Megnyitja a Word, Excel és PowerPoint fájlokat." },
+        { "id": "onlyoffice", "name": "ONLYOFFICE", "kind": "flatpak", "pkgs": ["org.onlyoffice.desktopeditors"], "desktop": "org.onlyoffice.desktopeditors.desktop", "desc": "Microsoft Office-hoz nagyon hasonló irodai csomag, jobb .docx/.xlsx kompatibilitással." },
+        { "id": "thunderbird", "name": "Thunderbird", "kind": "pacman", "pkgs": ["thunderbird", "thunderbird-i18n-hu"], "desktop": "org.mozilla.Thunderbird.desktop", "desc": "Levelezőprogram és naptár." },
+        { "id": "okular", "name": "Okular", "kind": "pacman", "pkgs": ["okular"], "desktop": "org.kde.okular.desktop", "desc": "PDF és e-könyv olvasó, kitöltheti és aláírhatja a PDF-eket." }
+      ]
+    },
+    {
+      "id": "media",
+      "title": "Média",
+      "icon": "i-camera",
+      "items": [
+        { "id": "vlc", "name": "VLC", "kind": "pacman", "pkgs": ["vlc", "vlc-plugins-all"], "desktop": "vlc.desktop", "desc": "Szinte minden videó- és hangformátumot lejátszik." },
+        { "id": "elisa", "name": "Elisa", "kind": "pacman", "pkgs": ["elisa"], "desktop": "org.kde.elisa.desktop", "desc": "Zenelejátszó és zenetár." },
+        { "id": "obs", "name": "OBS Studio", "kind": "pacman", "pkgs": ["obs-studio"], "desktop": "com.obsproject.Studio.desktop", "desc": "Képernyőfelvétel és élő közvetítés (Twitch, YouTube)." },
+        { "id": "gimp", "name": "GIMP", "kind": "pacman", "pkgs": ["gimp"], "desktop": "gimp.desktop", "desc": "Képszerkesztő." },
+        { "id": "krita", "name": "Krita", "kind": "pacman", "pkgs": ["krita"], "desktop": "org.kde.krita.desktop", "desc": "Digitális rajz és festés." },
+        { "id": "kdenlive", "name": "Kdenlive", "kind": "pacman", "pkgs": ["kdenlive"], "desktop": "org.kde.kdenlive.desktop", "desc": "Videóvágó." },
+        { "id": "audacity", "name": "Audacity", "kind": "pacman", "pkgs": ["audacity"], "desktop": "audacity.desktop", "desc": "Hangszerkesztő és hangfelvevő." },
+        { "id": "spotify", "name": "Spotify", "kind": "flatpak", "pkgs": ["com.spotify.Client"], "desktop": "com.spotify.Client.desktop", "desc": "Zenei streaming." }
+      ]
+    },
+    {
+      "id": "dev",
+      "title": "Fejlesztés",
+      "icon": "i-keyboard",
+      "items": [
+        { "id": "code", "name": "Code – OSS", "kind": "pacman", "pkgs": ["code"], "desktop": "code-oss.desktop", "desc": "A Visual Studio Code nyílt forrású kiadása." },
+        { "id": "git", "name": "Git + GitHub CLI", "kind": "pacman", "pkgs": ["git", "github-cli"], "desc": "Verziókezelés és a GitHub parancssorból (gh)." },
+        { "id": "docker", "name": "Docker", "kind": "pacman", "pkgs": ["docker", "docker-compose", "docker-buildx"], "desc": "Konténerek. Telepítés után a CripsOS bekapcsolja a szolgáltatást, és hozzáad a docker csoporthoz." },
+        { "id": "node", "name": "Node.js", "kind": "pacman", "pkgs": ["nodejs", "npm"], "desc": "JavaScript futtatókörnyezet és csomagkezelő." },
+        { "id": "python", "name": "Python eszközök", "kind": "pacman", "pkgs": ["python-pip", "python-virtualenv"], "desc": "pip és virtuális környezetek." },
+        { "id": "godot", "name": "Godot", "kind": "pacman", "pkgs": ["godot"], "desktop": "org.godotengine.Godot.desktop", "desc": "Játékmotor 2D és 3D játékokhoz." },
+        { "id": "blender", "name": "Blender", "kind": "pacman", "pkgs": ["blender"], "desktop": "blender.desktop", "desc": "3D modellezés, animáció és renderelés." }
+      ]
+    }
+  ]
+}

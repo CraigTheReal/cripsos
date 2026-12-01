@@ -1,0 +1,41 @@
+// CripsOS: tálca újraépítése (Windows 10 – balra igazítva)
+// A CripsOS Center futtatja a plasmashell evaluateScript hívásával.
+var old = panels();
+for (var i = 0; i < old.length; i++) {
+    if (old[i].location === "bottom") old[i].remove();
+}
+var panel = new Panel;
+panel.location = "bottom";
+panel.height = 2 * Math.floor(gridUnit * 2.4 / 2);
+panel.floating = false;
+panel.lengthMode = "fill";
+panel.hiding = "none";
+var kickoff = panel.addWidget("org.kde.plasma.kickoff");
+kickoff.currentConfigGroup = ["Shortcuts"];
+kickoff.writeConfig("global", "Alt+F1");
+kickoff.currentConfigGroup = ["General"];
+kickoff.writeConfig("icon", "cripsos");
+kickoff.writeConfig("favoritesDisplay", 0);
+kickoff.writeConfig("applicationsDisplay", 1);
+kickoff.writeConfig("showActionButtonCaptions", true);
+panel.addWidget("org.kde.milou");
+var tasks = panel.addWidget("org.kde.plasma.icontasks");
+tasks.currentConfigGroup = ["General"];
+tasks.writeConfig("launchers", [
+    "applications:org.kde.dolphin.desktop",
+    "applications:firefox.desktop",
+    "applications:steam.desktop",
+    "applications:cripsos-center.desktop",
+    "applications:org.kde.konsole.desktop"
+]);
+tasks.writeConfig("groupingStrategy", 1);
+tasks.writeConfig("indicateAudioStreams", true);
+panel.addWidget("org.kde.plasma.marginsseparator");
+panel.addWidget("org.kde.plasma.systemtray");
+var clock = panel.addWidget("org.kde.plasma.digitalclock");
+clock.currentConfigGroup = ["Appearance"];
+clock.writeConfig("showDate", true);
+clock.writeConfig("dateDisplayFormat", "BelowTime");
+clock.writeConfig("dateFormat", "shortDate");
+clock.writeConfig("use24hFormat", 2);
+panel.addWidget("org.kde.plasma.showdesktop");

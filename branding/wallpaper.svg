@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" width="3840" height="2160">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#121212"/>
+      <stop offset="1" stop-color="#080808"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.12" cy="0.95" r="0.55">
+      <stop offset="0" stop-color="#16fdad" stop-opacity="0.16"/>
+      <stop offset="0.45" stop-color="#16fdad" stop-opacity="0.04"/>
+      <stop offset="1" stop-color="#16fdad" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="0.9" cy="0.08" r="0.45">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="48" height="48" patternUnits="userSpaceOnUse">
+      <circle cx="24" cy="24" r="2" fill="#ffffff" fill-opacity="0.045"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="1"/>
+      <stop offset="0.55" stop-color="#000" stop-opacity="0.2"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="dotmask"><rect width="3840" height="2160" fill="#fff"/><rect width="3840" height="2160" fill="url(#fade)"/></mask>
+  </defs>
+  <rect width="3840" height="2160" fill="url(#bg)"/>
+  <rect width="3840" height="2160" fill="url(#dots)" mask="url(#dotmask)"/>
+  <rect width="3840" height="2160" fill="url(#glow)"/>
+  <rect width="3840" height="2160" fill="url(#glow2)"/>
+  <!-- nagy "C" ív a jobb oldalon -->
+  <g transform="translate(2760 1080)" fill="none">
+    <path d="M459.6 -459.6A650 650 0 1 0 459.6 459.6" stroke="#ffffff" stroke-opacity="0.035" stroke-width="300"/>
+    <path d="M459.6 -459.6A650 650 0 1 0 459.6 459.6" stroke="#ffffff" stroke-opacity="0.09" stroke-width="3" transform="scale(1.23)"/>
+    <path d="M459.6 -459.6A650 650 0 1 0 459.6 459.6" stroke="#ffffff" stroke-opacity="0.06" stroke-width="3" transform="scale(0.77)"/>
+    <circle cx="690" cy="-690" r="70" fill="#16fdad" fill-opacity="0.8"/>
+    <circle cx="690" cy="-690" r="170" fill="#16fdad" fill-opacity="0.06"/>
+  </g>
+  <!-- vékony vonalak -->
+  <g stroke="#ffffff" stroke-opacity="0.06" stroke-width="2">
+    <line x1="0" y1="1720" x2="1500" y2="1720"/>
+    <line x1="0" y1="1760" x2="980" y2="1760"/>
+  </g>
+  <rect x="160" y="1708" width="120" height="24" rx="6" fill="#16fdad" fill-opacity="0.85"/>
+</svg>

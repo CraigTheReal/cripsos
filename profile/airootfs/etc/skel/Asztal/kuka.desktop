@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Link
+Name=Kuka
+Name[en]=Trash
+Icon=user-trash-full
+EmptyIcon=user-trash
+URL=trash:/

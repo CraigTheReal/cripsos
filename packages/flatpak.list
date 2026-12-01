@@ -1,0 +1,6 @@
+# Első indításkor települ (Flathub). Soronként: alkalmazás-azonosító
+com.heroicgameslauncher.hgl     # Heroic (Epic, GOG, Amazon)
+net.davidotek.pupgui2           # ProtonUp-Qt (Proton-GE, Wine-GE)
+net.pcsx2.PCSX2                 # PlayStation 2
+net.kuribo64.melonDS            # Nintendo DS
+com.github.tchx84.Flatseal      # Flatpak jogosultságok

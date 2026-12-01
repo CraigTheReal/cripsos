@@ -1,0 +1,6 @@
+// Csak a live ISO-n: a wheel csoport jelszó nélkül futtathat rendszergazdai műveleteket
+polkit.addRule(function(action, subject) {
+    if (subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+    }
+});

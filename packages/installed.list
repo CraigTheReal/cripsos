@@ -1,0 +1,15 @@
+# Csak a telepített rendszeren
+linux-zen          # játékra hangolt kernel (alapértelmezett)
+linux-zen-headers
+linux              # tartalék kernel, ha a zen gondot okozna
+linux-headers
+plymouth           # grafikus indulóképernyő
+snapper            # btrfs pillanatképek (visszaállítás frissítés után)
+snap-pac
+fwupd
+power-profiles-daemon
+grub               # rendszerbetöltő (pillanatkép-menüvel)
+grub-btrfs
+inotify-tools
+os-prober          # Windows felismerése kettős indításnál
+zram-generator     # tömörített swap a memóriában

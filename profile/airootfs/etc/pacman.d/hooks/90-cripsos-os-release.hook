@@ -1,0 +1,11 @@
+# CripsOS: a "filesystem" csomag frissítése után visszaírja a CripsOS nevet az os-release-be
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+
+[Action]
+Description = Applying CripsOS branding to os-release...
+When = PostTransaction
+Exec = /usr/share/cripsos/os-release.sh

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=CripsOS Center
+GenericName=Rendszer és játék vezérlőközpont
+Comment=Alkalmazások, driverek, frissítések és játékbeállítások egy helyen
+Exec=cripsos-center
+Icon=cripsos
+Terminal=false
+Categories=System;Settings;Game;
+Keywords=cripsos;driver;update;frissítés;steam;game;játék;
+StartupWMClass=cripsos-center

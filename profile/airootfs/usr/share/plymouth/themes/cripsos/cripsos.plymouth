@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=CripsOS
+Description=CripsOS indulóképernyő
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/cripsos
+ScriptFile=/usr/share/plymouth/themes/cripsos/cripsos.script

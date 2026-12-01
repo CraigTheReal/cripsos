@@ -1,0 +1,72 @@
+# CripsOS GRUB téma
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#0b0b0b"
+terminal-font: "Unifont Regular 16"
+terminal-box: "menu_*.png"
+
++ label {
+    left = 200
+    top = 312
+    text = "CRIPSOS"
+    font = "Unifont Regular 16"
+    color = "#f2f2f2"
+}
+
++ label {
+    left = 200
+    top = 336
+    text = "Válaszd ki, mit indítson a gép"
+    font = "Unifont Regular 16"
+    color = "#8a8a8a"
+}
+
++ boot_menu {
+    left = 120
+    top = 400
+    width = 640
+    height = 380
+    menu_pixmap_style = "menu_*.png"
+    item_font = "Unifont Regular 16"
+    item_color = "#cfcfcf"
+    selected_item_font = "Unifont Regular 16"
+    selected_item_color = "#111111"
+    selected_item_pixmap_style = "select_*.png"
+    item_height = 36
+    item_padding = 12
+    item_spacing = 6
+    icon_width = 0
+    icon_height = 0
+    item_icon_space = 0
+    scrollbar = false
+}
+
++ progress_bar {
+    id = "__timeout__"
+    left = 120
+    top = 800
+    width = 640
+    height = 4
+    bg_color = "#1f1f1f"
+    fg_color = "#16fdad"
+    border_color = "#1f1f1f"
+    show_text = false
+}
+
++ label {
+    left = 120
+    top = 820
+    width = 640
+    id = "__timeout__"
+    text = "Automatikus indítás %d másodperc múlva"
+    font = "Unifont Regular 16"
+    color = "#6a6a6a"
+}
+
++ label {
+    left = 120
+    top = 1010
+    text = "ENTER indítás   ↑↓ választás   E szerkesztés   C parancssor"
+    font = "Unifont Regular 16"
+    color = "#8a8a8a"
+}

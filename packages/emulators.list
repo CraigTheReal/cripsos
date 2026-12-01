@@ -1,0 +1,15 @@
+# Emulátorok (a hiányzók Flatpakból jönnek, lásd flatpak.list)
+retroarch
+retroarch-assets-ozone
+retroarch-assets-xmb
+libretro-core-info
+libretro-snes9x
+libretro-mgba
+libretro-genesis-plus-gx
+libretro-nestopia
+libretro-mupen64plus-next
+libretro-beetle-psx
+libretro-flycast
+dolphin-emu
+ppsspp
+mgba-qt

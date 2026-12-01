@@ -1,0 +1,50 @@
+name: CripsOS ISO
+
+on:
+  workflow_dispatch:          # kézi indítás: Actions → CripsOS ISO → Run workflow
+  push:
+    branches: [main]
+    paths:
+      - 'profile/**'
+      - 'packages/**'
+      - 'branding/**'
+      - 'build.sh'
+      - '.github/workflows/build-iso.yml'
+  schedule:
+    - cron: '17 3 1 * *'      # havonta egyszer friss csomagokkal
+
+concurrency:
+  group: cripsos-iso
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Kód letöltése
+        uses: actions/checkout@v4
+
+      - name: Hely felszabadítása a runneren
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune --all --force
+          df -h /
+
+      - name: ISO build (archlinux konténerben)
+        run: |
+          docker run --rm --privileged \
+            -v "$GITHUB_WORKSPACE":/src -w /src \
+            -v "$GITHUB_STEP_SUMMARY":/summary.md \
+            -e GITHUB_STEP_SUMMARY=/summary.md \
+            archlinux:latest ./build.sh
+
+      - name: ISO feltöltése
+        uses: actions/upload-artifact@v4
+        with:
+          name: cripsos-iso
+          path: |
+            out/*.iso
+            out/*.sha256
+          compression-level: 0
+          retention-days: 30

@@ -1,0 +1,9 @@
+work/
+out/
+*.iso
+__pycache__/
+# saját (fizetős) betűtípusok nem kerülnek a tárolóba
+branding/fonts/*.ttf
+branding/fonts/*.otf
+branding/fonts/*.TTF
+branding/fonts/*.OTF

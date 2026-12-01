@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [ { "Name": "CripsOS" } ],
+        "Category": "",
+        "Description": "CripsOS – sötét, letisztult, játékra hangolt kinézet",
+        "Description[hu]": "CripsOS – sötét, letisztult, játékra hangolt kinézet",
+        "Id": "org.cripsos.desktop",
+        "License": "GPL-2.0+",
+        "Name": "CripsOS",
+        "Version": "1.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}

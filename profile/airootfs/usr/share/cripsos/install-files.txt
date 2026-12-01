@@ -1,0 +1,36 @@
+# A telepítő ezeket másolja a live rendszerből a telepített rendszerbe.
+# (A csak live-ra szánt fájlok – automatikus belépés, jelszó nélküli sudo – NINCSENEK itt.)
+/etc/pacman.conf
+/etc/xdg/kdeglobals
+/etc/xdg/kscreenlockerrc
+/etc/xdg/ksplashrc
+/etc/xdg/plasmarc
+/etc/xdg/kwinrc
+/etc/xdg/breezerc
+/etc/xdg/kxkbrc
+/etc/xdg/plasma-localerc
+/etc/xdg/konsolerc
+/etc/xdg/kcminputrc
+/etc/sddm.conf.d/10-cripsos.conf
+/etc/skel
+/etc/pacman.d/hooks/90-cripsos-os-release.hook
+/etc/systemd/system/cripsos-firstboot.service
+/usr/local/bin/cripsos-center
+/usr/local/bin/cripsos-helper
+/usr/local/bin/cripsos-gpu-setup
+/usr/local/bin/cripsos-firstboot
+/usr/share/cripsos
+/usr/share/color-schemes/CripsOS.colors
+/usr/share/konsole/CripsOS.profile
+/usr/share/konsole/CripsOS.colorscheme
+/usr/share/plasma/look-and-feel/org.cripsos.desktop
+/usr/share/sddm/themes/cripsos
+/usr/share/plymouth/themes/cripsos
+/usr/share/grub/themes/cripsos
+/usr/share/wallpapers/CripsOS
+/usr/share/icons/hicolor/scalable/apps/cripsos.svg
+/usr/share/icons/hicolor/256x256/apps/cripsos.png
+/usr/share/pixmaps/cripsos.png
+/usr/share/applications/cripsos-center.desktop
+/usr/share/polkit-1/actions/org.cripsos.helper.policy
+/usr/share/fonts/cripsos

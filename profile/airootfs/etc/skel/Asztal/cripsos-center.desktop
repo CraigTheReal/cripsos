@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=CripsOS Center
+Icon=cripsos
+Exec=cripsos-center
+Terminal=false

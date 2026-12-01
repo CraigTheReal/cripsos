@@ -1,0 +1,14 @@
+[Unit]
+Description=CripsOS első indítás: Flatpak alkalmazások telepítése
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/var/lib/cripsos/firstboot.done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/cripsos-firstboot
+Nice=10
+TimeoutStartSec=2h
+
+[Install]
+WantedBy=multi-user.target

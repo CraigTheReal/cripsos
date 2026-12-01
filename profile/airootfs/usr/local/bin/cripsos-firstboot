@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# CripsOS első indítás (telepített rendszeren, rootként, systemd-ből):
+# Flathub hozzáadása és a /usr/share/cripsos/flatpak.list alkalmazásainak telepítése.
+# Ha nincs internet, a következő indításkor újra próbálkozik.
+set -uo pipefail
+LIST=/usr/share/cripsos/flatpak.list
+STAMP=/var/lib/cripsos/firstboot.done
+
+[[ -f $STAMP ]] && exit 0
+grep -q archisobasedir /proc/cmdline && exit 0
+
+for _ in $(seq 1 30); do
+    curl -fsS --max-time 5 -o /dev/null https://dl.flathub.org/repo/summary.idx && break
+    sleep 10
+done
+
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || exit 1
+
+mapfile -t apps < <(sed -e 's/#.*//' -e 's/[[:space:]]//g' "$LIST" | grep -v '^$')
+failed=0
+for app in "${apps[@]}"; do
+    echo "==> $app"
+    flatpak install -y --noninteractive --system flathub "$app" || failed=1
+done
+
+if (( failed == 0 )); then
+    install -d /var/lib/cripsos
+    date -Is > "$STAMP"
+    systemctl disable cripsos-firstboot.service || true
+fi

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Saját mappa
+Name[en]=Home
+Icon=user-home
+Exec=dolphin
+Terminal=false

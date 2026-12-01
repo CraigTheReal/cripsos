@@ -1,0 +1,19 @@
+# Csak a live ISO-n (indítás, hibaelhárítás, virtuális gépek)
+linux
+mkinitcpio-archiso
+mkinitcpio-nfs-utils
+syslinux
+edk2-shell
+memtest86+
+memtest86+-efi
+arch-install-scripts
+open-vm-tools
+virtualbox-guest-utils
+hyperv
+qemu-guest-agent
+spice-vdagent
+modemmanager
+pcsclite
+smartmontools
+nvme-cli
+testdisk

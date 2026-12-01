@@ -1,0 +1,12 @@
+[org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze
+BorderSize=None
+BorderSizeAuto=false
+
+[Plugins]
+blurEnabled=true
+
+[Effect-blur]
+BlurStrength=8
+NoiseStrength=2

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CripsOS Center</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 20v-4M9 20v-8M14 20V8M19 20V4"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z"/></symbol>
+  <symbol id="i-game" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="5"/><path d="M8 10v4M6 12h4M15.5 11h.01M17.5 13h.01"/></symbol>
+  <symbol id="i-job" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 13h18"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 9 5-9 5-9-5z"/><path d="m3 14 9 5 9-5"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-gpu" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="11" rx="2"/><circle cx="9" cy="11.5" r="2.5"/><circle cx="16" cy="11.5" r="2.5"/><path d="M5 17v3M2 9H1"/></symbol>
+  <symbol id="i-disk" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></symbol>
+</svg>
+
+<div id="root" class="px">
+  <header class="top">
+    <div class="top__l">
+      <div class="chip chip--brand"><img class="chip__logo" src="../logo.svg" alt=""><span>CripsOS Center</span></div>
+    </div>
+    <nav class="tabs" aria-label="Menüpontok">
+      <kbd class="chip chip--sq chip--key">Q</kbd>
+      <div class="tabs__list" id="tabList" role="tablist"></div>
+      <kbd class="chip chip--sq chip--key">E</kbd>
+    </nav>
+    <div class="top__r">
+      <div class="chip chip--ghost"><svg class="ic"><use href="#i-desktop"/></svg><span id="chipHost">–</span></div>
+      <div class="chip chip--ghost"><svg class="ic"><use href="#i-download"/></svg><span id="chipUpdates">–</span></div>
+      <button class="chip chip--btn chip--close" id="closeBtn" type="button"><svg class="ic"><use href="#i-exit"/></svg>Bezárás</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- ÁTTEKINTÉS -->
+    <section class="page" data-page="overview">
+      <div class="panel panel--list">
+        <div class="panel__head">
+          <div class="panel__ic"><svg class="ic"><use href="#i-desktop"/></svg></div>
+          <div class="panel__titles"><div class="panel__title">Áttekintés</div><div class="panel__sub">A géped és a rendszer</div></div>
+        </div>
+        <div class="pagebody">
+          <div class="hero">
+            <img class="hero__logo" src="../logo.svg" alt="">
+            <div class="hero__t"><b>CripsOS</b><span id="heroSub">Arch Linux alapon · KDE Plasma</span></div>
+          </div>
+          <div class="meters" id="meters"></div>
+          <div class="rows" id="rows-overview"></div>
+        </div>
+      </div>
+      <aside class="panel panel--detail">
+        <div class="panel__head">
+          <div class="panel__ic"><svg class="ic"><use class="dp__hic" href="#i-info"/></svg></div>
+          <div class="panel__titles"><div class="panel__title dp__title">Részletek</div><div class="panel__sub">Kijelölt sor</div></div>
+        </div>
+        <div class="pagebody">
+          <div class="preview"><div class="preview__tile"><svg class="ic"><use class="dp__ic" href="#i-info"/></svg></div><span class="dp__state" hidden></span></div>
+          <p class="dp__desc"></p>
+          <div class="dp__extra"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- JÁTÉK -->
+    <section class="page" data-page="game">
+      <div class="panel panel--list">
+        <div class="panel__head">
+          <div class="panel__ic"><svg class="ic"><use href="#i-game"/></svg></div>
+          <div class="panel__titles"><div class="panel__title">Játék</div><div class="panel__sub">Indítók és teljesítmény</div></div>
+        </div>
+        <div class="pagebody"><div class="rows" id="rows-game"></div></div>
+      </div>
+      <aside class="panel panel--detail">
+        <div class="panel__head">
+          <div class="panel__ic"><svg class="ic"><use class="dp__hic" href="#i-info"/></svg></div>
+          <div class="panel__titles"><div class="panel__title dp__title">Részletek</div><div class="panel__sub">Kijelölt sor</div></div>
+        </div>
+        <div class="pagebody">
+          <div class="preview"><div class="preview__tile"><svg class="ic"><use class="dp__ic" href="#i-info"/></svg></div><span class="dp__state" hidden></span></div>
+          <p class="dp__desc"></p>
+          <div class="dp__extra"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ALKALMAZÁSOK -->
+    <section class="page" data-page="apps">
+      <aside class="panel panel--nav">
+        <div class="panel__head">
+          <div class="panel__ic"><svg class="ic"><use href="#i-box"/></svg></div>
+          <div class="panel__titles"><div class="panel__title">Alkalmazások</div><div class="panel__sub">Kategóriák</div></div>
+        </div>
+        <nav class="navlist" id="appNav" aria-label="Kategóriák"></nav>
+      </aside>
+      <div class="panel panel--list">
+        <div class="panel__head">
+          <div class="panel__ic"><svg class="ic"><use id="appCatIc" href="#i-game"/></svg></div>
+          <div class="panel__titles"><div class="panel__title" id="appTitle">Játék</div><div class="panel__sub" id="appSub"></div></div>
+        </div>
+        <div class="searchbar">
+          <label class="search"><svg class="ic"><use href="#i-search"/></svg><input id="appSearch" type="text" placeholder="Keresés az alkalmazások között…" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <div class="pagebody"><div class="rows" id="rows-apps"></div></div>
+      </div>
+      <aside class="panel panel--detail">
+        <div class="panel__head">
+          <div class="panel__ic"><svg class="ic"><use class="dp__hic" href="#i-info"/></svg></div>
+          <div class="panel__titles"><div class="panel__title dp__title">Részletek</div><div class="panel__sub">Kijelölt alkalmazás</div></div>
+        </div>
+        <div class="pagebody">
+          <div class="preview"><div class="preview__tile"><svg class="ic"><use class="dp__ic" href="#i-info"/></svg></div><span class="dp__state" hidden></span></div>
+          <p class="dp__desc"></p>
+          <div class="dp__extra"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- DRIVEREK -->
+    <section class="page" data-page="drivers">
+      <div class="panel panel--list">
+        <div class="panel__head">
+          <div class="panel__ic"><svg class="ic"><use href="#i-gpu"/></svg></div>
+          <div class="panel__titles"><div class="panel__title">Driverek</div><div class="panel__sub">Videókártya és firmware</div></div>
+        </div>
+        <div class="pagebody"><div class="rows" id="rows-drivers"></div></div>
+      </div>
+      <aside class="panel panel--detail">
+        <div class="panel__head">
+          <div class="panel__ic"><svg class="ic"><use class="dp__hic" href="#i-info"/></svg></div>
+          <div class="panel__titles"><div class="panel__title dp__title">Részletek</div><div class="panel__sub">Kijelölt sor</div></div>
+        </div>
+        <div class="pagebody">
+          <div class="preview"><div class="preview__tile"><svg class="ic"><use class="dp__ic" href="#i-info"/></svg></div><span class="dp__state" hidden></span></div>
+          <p class="dp__desc"></p>
+          <div class="dp__extra"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- FRISSÍTÉS -->
+    <section class="page" data-page="update">
+      <div class="panel panel--list">
+        <div class="panel__head">
+          <div class="panel__ic"><svg class="ic"><use href="#i-download"/></svg></div>
+          <div class="panel__titles"><div class="panel__title">Frissítés és karbantartás</div><div class="panel__sub">Rendszer, Flatpak, pillanatképek</div></div>
+        </div>
+        <div class="pagebody"><div class="rows" id="rows-update"></div></div>
+      </div>
+      <aside class="panel panel--detail">
+        <div class="panel__head">
+          <div class="panel__ic"><svg class="ic"><use class="dp__hic" href="#i-info"/></svg></div>
+          <div class="panel__titles"><div class="panel__title dp__title">Részletek</div><div class="panel__sub">Kijelölt sor</div></div>
+        </div>
+        <div class="pagebody">
+          <div class="preview"><div class="preview__tile"><svg class="ic"><use class="dp__ic" href="#i-info"/></svg></div><span class="dp__state" hidden></span></div>
+          <p class="dp__desc"></p>
+          <div class="dp__extra"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- BILLENTYŰK -->
+    <section class="page" data-page="keys">
+      <aside class="panel panel--nav">
+        <div class="panel__head">
+          <div class="panel__ic"><svg class="ic"><use href="#i-keyboard"/></svg></div>
+          <div class="panel__titles"><div class="panel__title">Billentyűk</div><div class="panel__sub">Kategóriák</div></div>
+        </div>
+        <nav class="navlist" id="kCats" aria-label="Kategóriák"></nav>
+      </aside>
+      <div class="panel panel--list">
+        <div class="panel__head">
+          <div class="panel__ic"><svg class="ic"><use href="#i-keyboard"/></svg></div>
+          <div class="panel__titles"><div class="panel__title" id="kTitle">Kiosztás</div><div class="panel__sub">Alap gyorsbillentyűk</div></div>
+        </div>
+        <div class="searchbar">
+          <label class="search"><svg class="ic"><use href="#i-search"/></svg><input id="kSearch" type="text" placeholder="Keresés a billentyűk között…" autocomplete="off" spellcheck="false"></label>
+          <button class="pbtn" id="kOpen" type="button">Módosítás</button>
+        </div>
+        <div class="pagebody" id="kList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="status">
+    <div class="chip chip--name"><svg class="ic"><use href="#i-user"/></svg><span id="chipUser">–</span></div>
+    <div class="chip chip--money"><svg class="ic"><use href="#i-chip"/></svg><span id="chipKernel">–</span></div>
+  </div>
+
+  <div class="hints">
+    <span><kbd>Q E</kbd>Fülek</span>
+    <span><kbd>↑↓</kbd>Navigáció</span>
+    <span><kbd>←→</kbd>Érték</span>
+    <span><kbd>ENTER</kbd>Végrehajtás</span>
+  </div>
+
+  <!-- megerősítés -->
+  <div class="mwrap" id="confirm" hidden>
+    <div class="modal" role="alertdialog" aria-labelledby="confirmTitle">
+      <div class="modal__title" id="confirmTitle"><svg class="ic"><use href="#i-info"/></svg><span id="confirmText">Biztos?</span></div>
+      <div class="modal__desc" id="confirmDesc"></div>
+      <div class="modal__btns">
+        <button class="pbtn" id="confirmNo" type="button">Mégse</button>
+        <button class="pbtn pbtn--accent" id="confirmYes" type="button">Mehet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- futó feladat -->
+  <div class="mwrap" id="task" hidden>
+    <div class="modal term" role="dialog" aria-labelledby="taskTitle">
+      <div class="modal__title" id="taskTitle"><svg class="ic ok"><use href="#i-download"/></svg><span id="taskName">Feladat</span></div>
+      <div class="term__state" id="taskState"><i class="msg__dot"></i><span id="taskStateText">Folyamatban…</span></div>
+      <pre class="term__log" id="taskLog"></pre>
+      <div class="modal__btns">
+        <button class="pbtn" id="taskCopy" type="button"><svg class="ic"><use href="#i-copy"/></svg>Napló másolása</button>
+        <button class="pbtn pbtn--accent" id="taskClose" type="button" disabled>Bezárás</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="msgs" id="msgs"></div>
+</div>
+<script src="qrc:///qtwebchannel/qwebchannel.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "CripsOS" } ],
+        "Id": "CripsOS",
+        "License": "CC-BY-SA-4.0",
+        "Name": "CripsOS"
+    }
+}

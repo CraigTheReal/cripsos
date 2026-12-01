@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=CripsOS telepítése
+Comment=A CripsOS telepítése a számítógépre
+Exec=konsole --profile CripsOS -e sudo /usr/local/bin/cripsos-install
+Icon=cripsos
+Terminal=false
+Categories=System;
+NoDisplay=false
