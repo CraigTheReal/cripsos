@@ -305,6 +305,10 @@ class InstallerBridge(Bridge):
             return json.dumps([])
         boot_src = sh(["findmnt", "-no", "SOURCE", "/run/archiso/bootmnt"])
         boot_dev = sh(["lsblk", "-npo", "PKNAME", boot_src]).splitlines()[0] if boot_src else ""
+        if "copytoram=y" in Path("/proc/cmdline").read_text():
+            # memóriából fut: az indító lemez (akár a belső) is választható,
+            # a telepítő rootként leválasztja, mielőtt törölné
+            boot_src = boot_dev = ""
         out = []
         for d in data.get("blockdevices", []):
             name = d.get("name", "")

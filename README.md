@@ -69,6 +69,9 @@ változtatsz, és havonta egyszer friss csomagokkal.
 5. Újraindítás után az első indításkor a háttérben még települnek a Flathub alkalmazások
    (Heroic, ProtonUp-Qt, PCSX2, melonDS).
 
+**Nincs pendrive?** Windowsból is előkészíthető a telepítés (kockázatosabb):
+lásd [windows/README.md](windows/README.md).
+
 Kettős indítás Windowsszal: a telepítő most az egész lemezt használja. Ha Windows mellé
 telepítenéd, tegyél be egy külön lemezt a CripsOS-nek – a GRUB menüben a Windows is
 megjelenik (os-prober).

@@ -105,6 +105,8 @@ timedatectl set-ntp true 2>/dev/null || true
 
 # ---------------- lemez ----------------
 # a telepítő pendrive-ot ne ajánljuk fel
+# (ha a rendszer a memóriából fut – "copytoram", pl. a belső lemezről indítva –, a lemez felszabadítható)
+if grep -q 'copytoram=y' /proc/cmdline; then umount -R /run/archiso/bootmnt 2>/dev/null || true; fi
 boot_src=$(findmnt -no SOURCE /run/archiso/bootmnt 2>/dev/null || true)
 boot_dev=""
 if [[ -n $boot_src ]]; then
@@ -175,6 +177,8 @@ exec > >(tee -a "$LOG") 2>&1
 # ---------------- particionálás ----------------
 step "Lemez előkészítése: $DISK"
 umount -R "$TARGET" 2>/dev/null || true
+if grep -q 'copytoram=y' /proc/cmdline; then umount -R /run/archiso/bootmnt 2>/dev/null || true; fi
+findmnt -rno SOURCE | grep -q "^$DISK" && fail "a(z) $DISK lemez használatban van (a rendszer erről fut?). Indítsd a memóriából menüponttal."
 swapoff -a 2>/dev/null || true
 wipefs -af "$DISK"
 sgdisk --zap-all "$DISK"
