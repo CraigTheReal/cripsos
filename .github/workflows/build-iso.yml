@@ -63,13 +63,14 @@ jobs:
           # az out/ mappa a konténer miatt root tulajdonú, ezért máshol dolgozunk
           mkdir -p "$RUNNER_TEMP/rel" && cd "$RUNNER_TEMP/rel"
           cp "$src"/*.sha256 .
-          # a GitHub kiadásban egy fájl legfeljebb 2 GiB lehet, ezért darabolunk
-          split -b 1900M -d -a 1 "$src/$iso" "$iso.part"
-          printf '@echo off\r\nrem CripsOS ISO osszefuzese: tedd a reszeket egy mappaba ezzel a fajllal, majd inditsd el\r\ncopy /b "%s.part0" + "%s.part1" "%s"\r\necho Kesz: %s\r\npause\r\n' "$iso" "$iso" "$iso" "$iso" > osszefuz.bat
-          printf '#!/bin/sh\ncat "%s".part* > "%s" && echo "Kesz: %s"\n' "$iso" "$iso" "$iso" > osszefuz.sh
+          # a GitHub kiadásban egy fájl legfeljebb 2 GiB lehet, ezért többkötetes 7z (tömörítés nélkül):
+          # telefonon a ZArchiver / RAR, Windowsban a 7-Zip egyben kicsomagolja
+          command -v 7z >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq p7zip-full; }
+          7z a -mx0 -v1900m "${iso%.iso}.7z" "$src/$iso"
+          7z l "${iso%.iso}.7z.001"
           ls -la
           tag="iso-$(date +%Y%m%d-%H%M)"
           gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "CripsOS ISO ($tag)" \
-            --notes "Töltsd le az összes .part fájlt és az osszefuz.bat-ot egy mappába, majd indítsd el az osszefuz.bat-ot (Windows). Ez elkészíti a $iso fájlt, ezt írd ki pendrive-ra (Rufus DD mód / balenaEtcher)." \
-            "$iso".part* osszefuz.bat osszefuz.sh *.sha256
+            --notes "Töltsd le mindkét .7z.001 és .7z.002 fájlt ugyanabba a mappába, majd nyisd meg a .7z.001-et (telefonon ZArchiver, Windowsban 7-Zip) és csomagold ki: ebből lesz a $iso. Ezt írd ki pendrive-ra (telefonon EtchDroid, gépen Rufus DD mód / balenaEtcher)." \
+            *.7z.* *.sha256
