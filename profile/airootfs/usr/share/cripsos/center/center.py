@@ -365,13 +365,25 @@ class InstallerBridge(Bridge):
         self.proc.readyReadStandardOutput.connect(self._read_install)
         self.proc.finished.connect(self._done)
         self.proc.errorOccurred.connect(self._error)
-        self.proc.start("pkexec", ["/usr/local/bin/cripsos-install", "--auto", str(cfg_path)])
+        self._buf = ""
+        cmd = ["/usr/local/bin/cripsos-install", "--auto", str(cfg_path)]
+        # A live rendszerben a wheel csoport jelszó nélkül sudo-zhat (10-cripsos-live).
+        # A sudo -n soha nem vár jelszóra, így nem akad el egy, a telepítő ablak mögé
+        # bújt polkit hitelesítő ablakon. Ha a sudo nem megy, marad a pkexec.
+        if shutil.which("sudo") and subprocess.run(["sudo", "-n", "true"], capture_output=True).returncode == 0:
+            self.taskOutput.emit("$ sudo cripsos-install --auto\n")
+            self.proc.start("sudo", ["-n", *cmd])
+        else:
+            self.taskOutput.emit("$ pkexec cripsos-install --auto (ha jelszót kér, nézd meg a tálcán)\n")
+            self.proc.start("pkexec", cmd)
 
     def _read_install(self):
-        data = bytes(self.proc.readAllStandardOutput()).decode(errors="replace")
+        data = self._buf + bytes(self.proc.readAllStandardOutput()).decode(errors="replace")
         data = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", data)
+        # a félbevágott utolsó sort a következő olvasásig megtartjuk
+        data, _, self._buf = data.replace("\r", "\n").rpartition("\n")
         rest = []
-        for line in data.replace("\r", "\n").split("\n"):
+        for line in data.split("\n"):
             m = re.match(r"@@PROGRESS (\d+) (.*)", line)
             if m:
                 self.installProgress.emit(int(m.group(1)), m.group(2))

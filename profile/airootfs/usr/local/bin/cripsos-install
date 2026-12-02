@@ -71,6 +71,7 @@ for k, v in (("DISK", "disk"), ("FULLNAME", "fullname"), ("USERNAME", "username"
 PY
 )"
     rm -f "$CFG"
+    printf '@@PROGRESS 1 Telepítő elindult, ellenőrzések…\n'
     PW2=$PW1
     TZONE=${TZONE:-Europe/Budapest}
 fi
@@ -168,8 +169,9 @@ else
     [[ $USERNAME =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || fail "érvénytelen felhasználónév: $USERNAME"
     [[ -n $PW1 ]] || fail "üres jelszó"
     [[ -f /usr/share/zoneinfo/$TZONE ]] || fail "ismeretlen időzóna: $TZONE"
+    printf '@@PROGRESS 2 Internetkapcsolat ellenőrzése\n'
     curl -fsS --max-time 10 -o /dev/null https://archlinux.org || fail "nincs internetkapcsolat"
-    timedatectl set-ntp true 2>/dev/null || true
+    timeout 15 timedatectl set-ntp true 2>/dev/null || true
 fi
 
 exec > >(tee -a "$LOG") 2>&1
