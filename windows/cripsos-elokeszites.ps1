@@ -80,21 +80,56 @@ try { $sb = Confirm-SecureBootUEFI } catch { }
 if ($sb) { Warn 'A Secure Boot be van kapcsolva – a BIOS-ban (F2) ki kell majd kapcsolni, különben a CripsOS nem indul.' }
 
 # ---------- ISO megkeresése ----------
-if (-not $IsoPath) {
-    $dl = Join-Path $env:USERPROFILE 'Downloads'
-    $IsoPath = Get-ChildItem -Path $dl, $PSScriptRoot -Filter 'cripsos-*.iso' -ErrorAction SilentlyContinue |
-        Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
-    if (-not $IsoPath) {
-        $zip = Get-ChildItem -Path $dl, $PSScriptRoot -Filter 'cripsos-iso*.zip' -ErrorAction SilentlyContinue |
+# a valódi Letöltések mappa (akkor is, ha át van helyezve, pl. OneDrive-ra vagy másik meghajtóra)
+$dl = $null
+try { $dl = (New-Object -ComObject Shell.Application).NameSpace('shell:Downloads').Self.Path } catch { }
+if (-not $dl) { $dl = Join-Path $env:USERPROFILE 'Downloads' }
+$where = @($dl, $PSScriptRoot, (Join-Path $env:USERPROFILE 'Desktop'), $env:USERPROFILE) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -Unique
+
+function Find-Iso {
+    foreach ($d in $where) {
+        $f = Get-ChildItem -Path $d -Filter 'cripsos-*.iso' -Recurse -Depth 2 -ErrorAction SilentlyContinue |
             Sort-Object LastWriteTime -Descending | Select-Object -First 1
-        if ($zip) {
-            Info "A letöltött ZIP kicsomagolása: $($zip.Name)"
-            $dest = Join-Path $dl 'cripsos-iso'
-            Expand-Archive -Path $zip.FullName -DestinationPath $dest -Force
-            $IsoPath = Get-ChildItem $dest -Filter 'cripsos-*.iso' | Select-Object -First 1 -ExpandProperty FullName
+        if ($f) { return $f.FullName }
+    }
+    foreach ($d in $where) {
+        $z = Get-ChildItem -Path $d -Filter 'cripsos-iso*.zip' -Recurse -Depth 2 -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1
+        if ($z) {
+            Info "A letöltött ZIP kicsomagolása: $($z.FullName)"
+            $dest = Join-Path $z.DirectoryName 'cripsos-iso'
+            Expand-Archive -Path $z.FullName -DestinationPath $dest -Force
+            $f = Get-ChildItem $dest -Filter 'cripsos-*.iso' -Recurse | Select-Object -First 1
+            if ($f) { return $f.FullName }
         }
     }
-    if (-not $IsoPath) { $IsoPath = (Read-Host 'Nem találtam az ISO-t. Add meg a teljes útvonalát') -replace '"', '' }
+    return $null
+}
+
+if (-not $IsoPath) {
+    Info "ISO keresése: $($where -join ', ')"
+    $IsoPath = Find-Iso
+}
+if (-not $IsoPath) {
+    $part = Get-ChildItem -Path $dl -Filter '*.crdownload' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($part) { Warn "A letöltés még folyamatban van ($($part.Name)). Várd meg, amíg befejeződik." }
+    Warn 'Nem találtam a CripsOS ISO-t (cripsos-....iso vagy cripsos-iso.zip).'
+    Write-Host '    Letöltés: GitHub → CraigTheReal/cripsos → Actions → a legutóbbi zöld futás → Artifacts: cripsos-iso'
+    Write-Host '    Most kiválaszthatod kézzel is a fájlt (ISO vagy ZIP).'
+    Add-Type -AssemblyName System.Windows.Forms
+    $dlg = New-Object System.Windows.Forms.OpenFileDialog
+    $dlg.Title = 'Válaszd ki a CripsOS ISO-t vagy a letöltött ZIP-et'
+    $dlg.Filter = 'CripsOS (*.iso;*.zip)|*.iso;*.zip|Minden fájl (*.*)|*.*'
+    $dlg.InitialDirectory = $dl
+    if ($dlg.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { Fail 'Nem választottál fájlt.' }
+    $IsoPath = $dlg.FileName
+    if ($IsoPath -like '*.zip') {
+        $dest = Join-Path (Split-Path $IsoPath) 'cripsos-iso'
+        Info 'ZIP kicsomagolása'
+        Expand-Archive -Path $IsoPath -DestinationPath $dest -Force
+        $IsoPath = Get-ChildItem $dest -Filter '*.iso' -Recurse | Select-Object -First 1 -ExpandProperty FullName
+        if (-not $IsoPath) { Fail 'A ZIP-ben nincs ISO fájl.' }
+    }
 }
 if (-not (Test-Path $IsoPath)) { Fail "Nincs ilyen fájl: $IsoPath" }
 $iso = Get-Item $IsoPath
