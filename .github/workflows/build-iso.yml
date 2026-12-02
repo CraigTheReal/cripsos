@@ -17,6 +17,9 @@ concurrency:
   group: cripsos-iso
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -48,3 +51,22 @@ jobs:
             out/*.sha256
           compression-level: 0
           retention-days: 30
+
+      - name: Kiadás (Release) – bejelentkezés nélkül letölthető
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd out
+          iso=$(ls *.iso | head -1)
+          # a GitHub kiadásban egy fájl legfeljebb 2 GiB lehet, ezért darabolunk
+          split -b 1900M -d -a 1 "$iso" "$iso.part"
+          printf '@echo off\r\nrem CripsOS ISO osszefuzese: tedd a reszeket egy mappaba ezzel a fajllal, majd inditsd el\r\ncopy /b "%s.part0" + "%s.part1" "%s"\r\necho Kesz: %s\r\npause\r\n' "$iso" "$iso" "$iso" "$iso" > osszefuz.bat
+          printf '#!/bin/sh\ncat "%s".part* > "%s" && echo "Kesz: %s"\n' "$iso" "$iso" "$iso" > osszefuz.sh
+          ls -la
+          tag="iso-$(date +%Y%m%d-%H%M)"
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease \
+            --title "CripsOS ISO ($tag)" \
+            --notes "Töltsd le az összes .part fájlt és az osszefuz.bat-ot egy mappába, majd indítsd el az osszefuz.bat-ot (Windows). Ez elkészíti a $iso fájlt, ezt írd ki pendrive-ra (Rufus DD mód / balenaEtcher)." \
+            "$iso".part* osszefuz.bat osszefuz.sh *.sha256
