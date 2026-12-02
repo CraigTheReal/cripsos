@@ -58,10 +58,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          cd out
-          iso=$(ls *.iso | head -1)
+          src=$GITHUB_WORKSPACE/out
+          iso=$(cd "$src" && ls *.iso | head -1)
+          # az out/ mappa a konténer miatt root tulajdonú, ezért máshol dolgozunk
+          mkdir -p "$RUNNER_TEMP/rel" && cd "$RUNNER_TEMP/rel"
+          cp "$src"/*.sha256 .
           # a GitHub kiadásban egy fájl legfeljebb 2 GiB lehet, ezért darabolunk
-          split -b 1900M -d -a 1 "$iso" "$iso.part"
+          split -b 1900M -d -a 1 "$src/$iso" "$iso.part"
           printf '@echo off\r\nrem CripsOS ISO osszefuzese: tedd a reszeket egy mappaba ezzel a fajllal, majd inditsd el\r\ncopy /b "%s.part0" + "%s.part1" "%s"\r\necho Kesz: %s\r\npause\r\n' "$iso" "$iso" "$iso" "$iso" > osszefuz.bat
           printf '#!/bin/sh\ncat "%s".part* > "%s" && echo "Kesz: %s"\n' "$iso" "$iso" "$iso" > osszefuz.sh
           ls -la
