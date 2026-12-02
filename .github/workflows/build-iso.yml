@@ -69,7 +69,7 @@ jobs:
           printf '#!/bin/sh\ncat "%s".part* > "%s" && echo "Kesz: %s"\n' "$iso" "$iso" "$iso" > osszefuz.sh
           ls -la
           tag="iso-$(date +%Y%m%d-%H%M)"
-          gh release create "$tag" --target "$GITHUB_SHA" --prerelease \
+          gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "CripsOS ISO ($tag)" \
             --notes "Töltsd le az összes .part fájlt és az osszefuz.bat-ot egy mappába, majd indítsd el az osszefuz.bat-ot (Windows). Ez elkészíti a $iso fájlt, ezt írd ki pendrive-ra (Rufus DD mód / balenaEtcher)." \
             "$iso".part* osszefuz.bat osszefuz.sh *.sha256
