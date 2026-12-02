@@ -27,3 +27,8 @@ unrar
 fastfetch
 brightnessctl      # fényerő a gyorsbeállításokban (laptop)
 btop
+# 2 az 1-ben gépek (pl. Dell Latitude Detachable, Surface): automatikus forgatás,
+# képernyő-billentyűzet tablet módban, toll és érintés
+iio-sensor-proxy
+maliit-keyboard
+plasma-keyboard
