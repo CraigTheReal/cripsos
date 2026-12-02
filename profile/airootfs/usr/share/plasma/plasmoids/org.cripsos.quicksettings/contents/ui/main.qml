@@ -59,7 +59,7 @@ PlasmoidItem {
         Rectangle {
             anchors.fill: parent
             anchors.margins: Kirigami.Units.smallSpacing / 2
-            radius: 5
+            radius: 2
             color: root.expanded ? "#26ffffff" : (compact.containsMouse ? "#14ffffff" : "transparent")
         }
         Row {

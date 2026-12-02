@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=CripsOS Konzol mód
+Comment=Steam Big Picture teljes képernyőn, asztal nélkül
+Exec=/usr/local/bin/cripsos-mode konzol-session
+Type=Application
+DesktopNames=gamescope

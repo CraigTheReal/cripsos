@@ -1,0 +1,19 @@
+#!/bin/bash
+# CripsOS Dynamic Island ki/be kapcsolása
+#   cripsos-island on | off | toggle | status
+set -u
+dir=/usr/share/cripsos/center
+cfg="$HOME/.config/cripsos/island"
+status() { [ "$(cat "$cfg" 2>/dev/null)" = on ] && echo on || echo off; }
+
+case "${1:-}" in
+    on|off)
+        qd="$(command -v qdbus6 || command -v qdbus)" || { echo "nincs qdbus" >&2; exit 1; }
+        "$qd" org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat "$dir/island-$1.js")" >/dev/null || exit 1
+        mkdir -p "${cfg%/*}"
+        echo "$1" > "$cfg"
+        ;;
+    toggle) [ "$(status)" = on ] && exec "$0" off || exec "$0" on ;;
+    status) status ;;
+    *) echo "Használat: cripsos-island on | off | toggle | status" >&2; exit 2 ;;
+esac

@@ -16,6 +16,8 @@
     settings: { mangohud: false, profile: 'balanced', profiles: ['power-saver', 'balanced', 'performance'] },
     gpu: { gpus: [{ vendor: 'amd', name: 'AMD Radeon RX 7800 XT', driver: 'amdgpu', recommended: 'Mesa (RADV) – nyílt forrású', ok: true }] },
     taskbar: 'win11',
+    devTools: { claude: false },
+    island: false,
     catalog: null
   });
 
@@ -23,6 +25,7 @@
   const pages = [
     { id: 'home', title: 'Kezdőlap', sub: 'A géped és a rendszer áttekintése', icon: 'i-home' },
     { id: 'game', title: 'Játék', sub: 'Indítók, teljesítmény és Proton', icon: 'i-game' },
+    { id: 'modes', title: 'Módok', sub: 'Konzol mód és fejlesztői mód', icon: 'i-layers' },
     { id: 'apps', title: 'Alkalmazások', sub: 'Telepítés és eltávolítás egy kattintással', icon: 'i-box' },
     { id: 'desktop', title: 'Asztal és megjelenés', sub: 'Tálca, téma, háttérkép, kijelzők', icon: 'i-brush' },
     { id: 'drivers', title: 'Driverek', sub: 'Videókártya és firmware', icon: 'i-gpu' },
@@ -30,8 +33,8 @@
     { id: 'keys', title: 'Billentyűparancsok', sub: 'A leggyakoribb gyorsbillentyűk', icon: 'i-keyboard' }
   ];
   const state = {
-    page: 'home', sys: {}, installed: new Set(), settings: {}, gpu: { gpus: [] }, updates: null, taskbar: 'win11',
-    catalog: { categories: [] }, appCat: 'all', appQuery: '', task: null, confirmCb: null
+    page: 'home', sys: {}, installed: new Set(), settings: {}, gpu: { gpus: [] }, updates: null, taskbar: 'win11', island: false,
+    catalog: { categories: [] }, dev: {}, appCat: 'all', appQuery: '', task: null, confirmCb: null
   };
 
   // ---------- navigáció ----------
@@ -315,6 +318,26 @@
     root.append(proton);
   };
 
+  const startMode = (name, label) => call('mode', name).then((r) => toast(r && r.ok ? `${label} indul…` : `${label}: nem indítható`, r && r.ok ? '' : 'error'));
+  const renderModes = (root) => {
+    const steam = findItem('steam');
+    const konzol = panel('Konzol mód', 'Steam Big Picture teljes képernyőn, kontrollerrel', 'i-game');
+    konzol.rows.append(
+      row({ icon: 'i-play', label: 'Konzol mód indítása', sub: 'Teljesítmény energiaprofillal indul. A Steam menüben a Kilépéssel visszakapod az asztalt.', buttons: [{ label: 'Indítás', icon: 'i-play', accent: true, run: () => startMode('konzol', 'Konzol mód') }] }),
+      row({ icon: 'i-desktop', label: 'Konzol mód bejelentkezéskor', sub: 'A bejelentkező képernyőn jobb alul válaszd a „CripsOS Konzol mód” munkamenetet (vagy nyomd meg az F10-et). Ilyenkor az asztal be sem töltődik.' })
+    );
+    if (steam && !isInstalled(steam)) konzol.rows.append(appRow(steam, 'i-game'));
+    root.append(konzol);
+
+    const dev = panel('Fejlesztői mód', 'VS Code és Claude Code egy kattintással', 'i-keyboard');
+    dev.rows.append(
+      row({ icon: 'i-play', label: 'Fejlesztői mód indítása', sub: 'Megnyitja a VS Code-ot és egy terminált Claude Code-dal a ~/Projektek mappában.', buttons: [{ label: 'Indítás', icon: 'i-play', accent: true, run: () => startMode('fejleszto', 'Fejlesztői mód') }] }),
+      row({ icon: 'i-job', label: 'Claude Code', sub: state.dev.claude ? 'Az Anthropic kódoló asszisztense, a terminálban fut (parancs: claude).' : 'Még nincs telepítve: a fejlesztői mód első indításakor a terminálban rákérdez, és a hivatalos telepítővel feltelepíti.', badge: state.dev.claude ? 'Telepítve' : 'Nincs fent', badgeOn: !!state.dev.claude })
+    );
+    ['code', 'git', 'node', 'python', 'docker'].map(findItem).filter(Boolean).forEach((it) => dev.rows.append(appRow(it)));
+    root.append(dev);
+  };
+
   const renderApps = (root) => {
     const cats = state.catalog.categories;
     const top = el('div', 'panel');
@@ -355,6 +378,10 @@
       sub: 'Windows 11: a Start és a programok középen. Windows 10: balra igazítva. Mindkettőnél jobb oldalt az óra és a tálcaikonok.',
       options: [{ value: 'win11', label: 'Windows 11' }, { value: 'win10', label: 'Windows 10' }],
       change: (v) => call('setTaskbar', v).then((r) => { if (r && r.ok) { state.taskbar = v; toast('Tálca átállítva'); } else toast('A tálca nem állítható át', 'error'); })
+    }), row({
+      key: true, icon: 'i-layers', label: 'Dynamic Island', value: state.island,
+      sub: 'Fekete sziget a képernyő tetején: az órát mutatja, zenénél kinyílik a borítóval és a vezérlőkkel. A gyorsbeállítások panelből is ki/be kapcsolható.',
+      change: (v) => call('setIsland', v).then((r) => { if (r && r.ok) { state.island = v; toast(v ? 'Dynamic Island bekapcsolva' : 'Dynamic Island kikapcsolva'); } else toast('Nem sikerült átállítani', 'error'); })
     }));
     root.append(tb);
     const look = panel('Megjelenés', 'Téma, színek, háttér, kijelzők', 'i-brush');
@@ -431,7 +458,7 @@
     $('pageActions').append(button('Módosítás', { icon: 'i-sliders', onClick: () => call('launch', 'kcm_keys.desktop') }));
   };
 
-  const renderers = { home: renderHome, game: renderGame, apps: renderApps, desktop: renderDesktop, drivers: renderDrivers, update: renderUpdate, keys: renderKeys };
+  const renderers = { home: renderHome, game: renderGame, modes: renderModes, apps: renderApps, desktop: renderDesktop, drivers: renderDrivers, update: renderUpdate, keys: renderKeys };
   const render = (id) => {
     const root = $(`page-${id}`);
     const sc = $('scroll').scrollTop;
@@ -448,7 +475,9 @@
     if (state.page === 'update' || state.page === 'home') render(state.page);
   };
   const refresh = async () => {
-    const [sys, inst, settings, gpu, taskbar] = await Promise.all([call('sysinfo'), call('installed'), call('settings'), call('gpu'), call('taskbar')]);
+    const [sys, inst, settings, gpu, taskbar, dev, island] = await Promise.all([call('sysinfo'), call('installed'), call('settings'), call('gpu'), call('taskbar'), call('devTools'), call('island')]);
+    state.dev = dev || {};
+    state.island = !!island;
     state.sys = sys || {};
     state.installed = new Set(inst || []);
     state.settings = settings || {};

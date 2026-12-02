@@ -79,15 +79,16 @@ Rectangle {
         property string tip
         property bool dangerHover: false
         signal clicked()
-        width: 44 * root.u; height: width; radius: 8 * root.u
-        color: ma.pressed ? "#1fffffff" : ma.containsMouse ? (dangerHover ? "#c42b1c" : "#14ffffff") : "transparent"
+        width: 44 * root.u; height: width; radius: 2.4 * root.u
+        color: ma.pressed ? "#333333" : ma.containsMouse ? (dangerHover ? "#52ff4848" : "#262626") : root.panelBg
+        border.width: 1; border.color: root.line
         Behavior on color { ColorAnimation { duration: 120 } }
         Image { anchors.centerIn: parent; source: ib.iconSource; width: 18 * root.u; height: width; sourceSize.width: 48; sourceSize.height: 48 }
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ib.clicked() }
         Rectangle {
             visible: ma.containsMouse && ib.tip !== ""
             anchors.bottom: parent.top; anchors.bottomMargin: 8 * root.u; anchors.horizontalCenter: parent.horizontalCenter
-            width: tipText.implicitWidth + 18 * root.u; height: 28 * root.u; radius: 5 * root.u
+            width: tipText.implicitWidth + 18 * root.u; height: 28 * root.u; radius: 2 * root.u
             color: "#f0141414"; border.width: 1; border.color: "#1affffff"
             Text { id: tipText; anchors.centerIn: parent; text: ib.tip; color: root.ink; font.family: root.fontFamily; font.pixelSize: 11.5 * root.u; font.weight: Font.DemiBold }
         }
@@ -113,7 +114,7 @@ Rectangle {
         // profilkép: kép, vagy fehér négyzet a kezdőbetűvel
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 148 * root.u; height: width; radius: 22 * root.u
+            width: 148 * root.u; height: width; radius: 3 * root.u
             color: root.ink
             clip: true
             Text {
@@ -130,21 +131,16 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.curReal || root.curName
             color: "#ffffff"
-            font.family: root.fontFamily; font.weight: Font.Bold; font.pixelSize: 30 * root.u
+            font.family: root.fontFamily; font.weight: Font.ExtraBold; font.italic: true; font.capitalization: Font.AllUppercase; font.letterSpacing: 0.6 * root.u; font.pixelSize: 36 * root.u
         }
 
         // jelszó mező + nyíl gomb
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
-            width: 340 * root.u; height: 44 * root.u; radius: 6 * root.u
+            width: 340 * root.u; height: 44 * root.u; radius: 2 * root.u
             color: root.slotBg
             border.width: 1
             border.color: password.activeFocus ? root.lineHi : root.line
-            Rectangle {
-                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 1; rightMargin: 1 }
-                height: 2 * root.u; radius: 1
-                color: password.activeFocus ? root.ink : "transparent"
-            }
             TextInput {
                 id: password
                 anchors { left: parent.left; right: go.left; verticalCenter: parent.verticalCenter; leftMargin: 14 * root.u; rightMargin: 8 * root.u }
@@ -172,7 +168,7 @@ Rectangle {
             Rectangle {
                 id: go
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter; rightMargin: 5 * root.u }
-                width: 34 * root.u; height: width; radius: 5 * root.u
+                width: 34 * root.u; height: width; radius: 2 * root.u
                 color: gma.containsMouse ? "#ffffff" : root.ink
                 Text { anchors.centerIn: parent; text: root.busy ? "…" : "→"; color: root.darkInk; font.pixelSize: 17 * root.u; font.bold: true }
                 MouseArea { id: gma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.doLogin() }
@@ -182,7 +178,7 @@ Rectangle {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.errorText !== "" ? root.errorText : " "
-            color: "#ffb0b0"
+            color: "#ff4848"
             font.family: root.fontFamily; font.weight: Font.DemiBold; font.pixelSize: 13 * root.u
         }
     }
@@ -205,9 +201,9 @@ Rectangle {
             id: item
             readonly property bool current: ListView.isCurrentItem
             function pick() { root.curName = model.name; root.curReal = model.realName || ""; root.curIcon = model.icon || "" }
-            width: userList.width; height: 52 * root.u; radius: 8 * root.u
-            color: current ? root.ink : (uma.containsMouse ? "#1affffff" : root.panelBg)
-            border.width: current ? 0 : 1; border.color: root.line
+            width: userList.width; height: 52 * root.u; radius: 2.4 * root.u
+            color: current ? root.ink : (uma.containsMouse ? "#cc161616" : root.slotBg)
+            border.width: current ? 0 : 1; border.color: uma.containsMouse ? root.lineHi : root.line
             Behavior on color { ColorAnimation { duration: 120 } }
             Component.onCompleted: if (current) pick()
             onCurrentChanged: if (current) pick()
@@ -215,7 +211,7 @@ Rectangle {
                 anchors { left: parent.left; leftMargin: 10 * root.u; verticalCenter: parent.verticalCenter }
                 spacing: 12 * root.u
                 Rectangle {
-                    width: 34 * root.u; height: width; radius: 7 * root.u
+                    width: 34 * root.u; height: width; radius: 2 * root.u
                     color: item.current ? root.darkInk : "#26ffffff"
                     Text {
                         anchors.centerIn: parent
@@ -255,8 +251,9 @@ Rectangle {
 
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            height: 44 * root.u; width: sessRow.implicitWidth + 24 * root.u; radius: 8 * root.u
-            color: sma.containsMouse ? "#14ffffff" : "transparent"
+            height: 44 * root.u; width: sessRow.implicitWidth + 24 * root.u; radius: 2.4 * root.u
+            color: sma.containsMouse ? "#262626" : root.panelBg
+            border.width: 1; border.color: root.line
             Row {
                 id: sessRow
                 anchors.centerIn: parent
@@ -274,8 +271,9 @@ Rectangle {
 
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
-            height: 44 * root.u; width: kbRow.implicitWidth + 24 * root.u; radius: 8 * root.u
-            color: "transparent"
+            height: 44 * root.u; width: kbRow.implicitWidth + 24 * root.u; radius: 2.4 * root.u
+            color: root.panelBg
+            border.width: 1; border.color: root.line
             Row {
                 id: kbRow
                 anchors.centerIn: parent

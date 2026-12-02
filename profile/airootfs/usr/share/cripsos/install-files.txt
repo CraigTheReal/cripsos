@@ -18,6 +18,10 @@
 /usr/local/bin/cripsos-helper
 /usr/local/bin/cripsos-gpu-setup
 /usr/local/bin/cripsos-firstboot
+/usr/local/bin/cripsos-mode
+/usr/local/bin/cripsos-island
+/usr/local/bin/cripsos-update-setup
+/usr/share/wayland-sessions/cripsos-konzol.desktop
 /usr/share/cripsos
 /usr/share/color-schemes/CripsOS.colors
 /usr/share/konsole/CripsOS.profile
@@ -40,3 +44,4 @@
 /usr/share/icons/Fluent-cursors
 /usr/share/icons/Fluent-dark-cursors
 /usr/share/plasma/plasmoids/org.cripsos.quicksettings
+/usr/share/plasma/plasmoids/org.cripsos.island

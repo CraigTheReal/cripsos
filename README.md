@@ -5,20 +5,30 @@ Saját, játékra hangolt Linux disztribúció **Arch Linux** alapon.
 - **Az asztal Windows-szerű:** teljes szélességű tálca középre igazított Start menüvel és programokkal
   (Windows 11), Windows-stílusú címsor és ablakgombok (a bezárás pirosra vált), Windows-szerű
   Fluent ikonok és kurzor, ikonok az asztalon, Win+E / Win+L / Win+D / Alt+Tab.
-- **Minden más felület a saját CSS-stílusra épül** (majdnem fekete, áttetsző panelek, fehér kiemelés,
-  zöld `#16fdad` jelzőszín), felső menüsáv nélkül: CripsOS Center, grafikus telepítő,
-  bejelentkező képernyő, betöltő- és indulóképernyő.
+- **Minden más felület a saját CSS-stílusra épül** (majdnem fekete panelek, éles sarkok, dőlt
+  nagybetűs címek, fehér kiemelés, türkiz `#16fdad` jelzőszín): CripsOS Center, grafikus telepítő,
+  bejelentkező képernyő, betöltő- és indulóképernyő, gyorsbeállítások.
+- **Dynamic Island** (ki/be kapcsolható), **Konzol mód** (Steam Big Picture) és **Fejlesztői mód**
+  (VS Code + Claude Code) egy kattintással.
+- **Saját frissítési csatorna:** a CripsOS saját részei is a normál rendszerfrissítéssel frissülnek.
 
 ![Bejelentkezés](docs/bejelentkezes.jpg)
 
 ![Asztal – látványterv](docs/asztal-latvanyterv.jpg)
 
-> Az asztalról ez **látványterv** (a valódi a lefordított rendszerben látható); a gyorsbeállítások
-> panel és a többi felület képe a valódi felületről készült, minta adatokkal.
+> A bejelentkezés, az asztal és a betöltőképernyő képe **látványterv** (a QML felületek mintájára;
+> a valódi a lefordított rendszerben látható). A CripsOS Center és a telepítő képe a valódi
+> felületről készült, minta adatokkal.
 
 **A tálca:** bal szélen a CripsOS logó (Start menü) és a keresés, középen a programok, jobb oldalt
 a tálcaikonok, a **gyorsbeállítások** (Wi-Fi, Bluetooth, repülő mód, éjszakai fény, teljesítmény mód,
-képernyőkép, fényerő, hangerő, akku, zárolás, beállítások, kikapcsolás), az óra és az „Asztal megjelenítése”.
+képernyőkép, Dynamic Island, konzol mód, fejlesztői mód, fényerő, hangerő, akku, zárolás, beállítások,
+kikapcsolás), az óra és az „Asztal megjelenítése”.
+
+**Dynamic Island:** fekete sziget a képernyő tetején, középen. Alapból az órát mutatja; ha valami
+szól (Spotify, Firefox, VLC…), kinyílik a borítóval, a címmel és türkiz hangszint-animációval,
+kattintásra lenyíló vezérlővel. Ki/be: CripsOS Center → Asztal és megjelenés, a gyorsbeállítások
+panel, vagy `cripsos-island on|off`.
 
 ## Mi van benne?
 
@@ -33,13 +43,19 @@ képernyőkép, fényerő, hangerő, akku, zárolás, beállítások, kikapcsol�
 | **Iroda és média** | Firefox, LibreOffice (magyarul), VLC, Elisa, GIMP, Okular |
 | **Fejlesztés** | Code – OSS, Git, GitHub CLI, Docker, Node.js, Python |
 | **Gyorsbeállítások** | saját tálca-panel (`org.cripsos.quicksettings`), a Windows gyorsbeállításai mintájára |
-| **CripsOS Center** | saját vezérlőközpont (a Windows Gépház mintájára: bal oldalt navigáció, áttetsző háttér): rendszerinfó, alkalmazás-telepítő, driverek, frissítés, pillanatképek, játékbeállítások, tálca stílusa, gyorsbillentyűk |
+| **Dynamic Island** | saját plasmoid (`org.cripsos.island`) lebegő felső panelen: óra, épp szóló zene vezérlőkkel |
+| **Konzol mód** | Steam Big Picture teljes képernyőn (Gamescope, GameMode, teljesítmény profil); az asztalról vagy külön munkamenetként a bejelentkező képernyőről |
+| **Fejlesztői mód** | VS Code + terminál Claude Code-dal a `~/Projektek` mappában; a Claude Code-ot első indításkor (rákérdezés után) feltelepíti |
+| **CripsOS Center** | saját vezérlőközpont (a Windows Gépház mintájára: bal oldalt navigáció, áttetsző háttér): rendszerinfó, alkalmazás-telepítő, módok, driverek, frissítés, pillanatképek, játékbeállítások, tálca stílusa, Dynamic Island, gyorsbillentyűk |
 | **Telepítő** | grafikus, a Windows telepítőhöz hasonló lépésekkel: hálózat → lemez → fiók → összegzés → telepítés |
 | **Nyelv** | magyar felület, magyar billentyűzet, Europe/Budapest |
 
 ![CripsOS Center – Kezdőlap](docs/center-kezdolap.jpg)
+![CripsOS Center – Módok](docs/center-modok.jpg)
+![CripsOS Center – Asztal és megjelenés](docs/center-megjelenes.jpg)
 ![CripsOS Center – Alkalmazások](docs/center-alkalmazasok.jpg)
 ![Telepítő](docs/telepito.jpg)
+![Betöltőképernyő](docs/betoltes.jpg)
 
 ## Az ISO letöltése
 
@@ -76,6 +92,23 @@ Kettős indítás Windowsszal: a telepítő most az egész lemezt használja. Ha
 telepítenéd, tegyél be egy külön lemezt a CripsOS-nek – a GRUB menüben a Windows is
 megjelenik (os-prober).
 
+## Frissítés (meglévő gépen is)
+
+A CripsOS saját részei (Center, témák, bejelentkező képernyő, gyorsbeállítások, Dynamic Island,
+módok) a `cripsos-desktop` csomagban vannak, a saját `[cripsos]` tárolóból. A GitHub Actions minden
+változásnál megépíti, és a **repo** nevű GitHub kiadásba teszi
+(`.github/workflows/cripsos-repo.yml`). Az új telepítések ezt maguktól beállítják.
+
+**Régebbi telepítésen egyszer** futtasd ezt a terminálban (Konsole):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/CraigTheReal/cripsos/main/profile/airootfs/usr/local/bin/cripsos-update-setup | sudo bash
+```
+
+Ez hozzáadja a `[cripsos]` tárolót a `/etc/pacman.conf`-hoz (a régi mentése: `pacman.conf.cripsos-bak`),
+és feltelepíti a `cripsos-desktop` csomagot. Utána jelentkezz ki és be. Ettől kezdve a CripsOS
+ugyanúgy frissül, mint a rendszer többi része: **CripsOS Center → Frissítés**, vagy `sudo pacman -Syu`.
+
 ## Saját build a gépeden
 
 Arch Linuxon:
@@ -102,6 +135,9 @@ Az eredmény az `out/` mappába kerül.
 | Színek | `profile/airootfs/usr/share/color-schemes/CripsOS.colors`, `profile/airootfs/etc/xdg/kdeglobals` |
 | Tálca / asztal elrendezés | `profile/airootfs/usr/share/plasma/look-and-feel/org.cripsos.desktop/contents/layouts/` |
 | Bejelentkező képernyő | `profile/airootfs/usr/share/sddm/themes/cripsos/Main.qml` |
+| Dynamic Island | `profile/airootfs/usr/share/plasma/plasmoids/org.cripsos.island/`, ki/be: `usr/local/bin/cripsos-island` |
+| Konzol és fejlesztői mód | `profile/airootfs/usr/local/bin/cripsos-mode`, `usr/share/wayland-sessions/cripsos-konzol.desktop` |
+| A `cripsos-desktop` csomag | `packaging/cripsos-desktop/PKGBUILD` (a fájllista: `usr/share/cripsos/install-files.txt`) |
 | Közös stílus (Center + telepítő) | `profile/airootfs/usr/share/cripsos/center/style.css` |
 | CripsOS Center | `profile/airootfs/usr/share/cripsos/center/` (`index.html`, `app.js`, `center.py`) |
 | Telepítő | felület: `center/installer.html` + `installer.js`; a munka: `profile/airootfs/usr/local/bin/cripsos-install` |
@@ -121,16 +157,18 @@ profile/                     archiso profil (az Arch "releng" profiljára épül
   syslinux/ efiboot/ grub/     a pendrive indítómenüje
   airootfs/                    minden, ami a rendszerbe kerül:
     usr/share/cripsos/center/    CripsOS Center
-    usr/local/bin/cripsos-*      telepítő, GPU-felismerés, Center segéd, első indítás
+    usr/local/bin/cripsos-*      telepítő, GPU-felismerés, Center segéd, első indítás, módok, island, frissítési csatorna
     usr/share/sddm|plymouth|grub/themes/cripsos   bejelentkezés, indulás, rendszerbetöltő
     usr/share/plasma/look-and-feel/org.cripsos.desktop   asztal elrendezés + betöltőképernyő
+packaging/cripsos-desktop/   a CripsOS saját csomagja (frissítésekhez)
 .github/workflows/build-iso.yml   automatikus ISO build
+.github/workflows/cripsos-repo.yml   a cripsos-desktop csomag és a [cripsos] tároló
 ```
 
 ## Jó tudni
 
-- A CripsOS az **Arch Linux** tárolóit használja, a frissítések onnan jönnek
-  (CripsOS Center → Frissítés, vagy `sudo pacman -Syu`).
+- A CripsOS az **Arch Linux** tárolóit használja, a saját részei pedig a `[cripsos]` tárolóból jönnek;
+  mindkettő egy lépésben frissül (CripsOS Center → Frissítés, vagy `sudo pacman -Syu`).
 - Frissítés előtt a rendszer automatikusan pillanatképet készít (snap-pac); ha valami elromlik,
   a GRUB **CripsOS snapshots** menüjéből egy korábbi állapot indítható.
 - Steamben a Windowsos játékokhoz: **Beállítások → Kompatibilitás → Steam Play minden címhez**.

@@ -7,3 +7,9 @@ branding/fonts/*.ttf
 branding/fonts/*.otf
 branding/fonts/*.TTF
 branding/fonts/*.OTF
+
+# cripsos-desktop csomag építése
+packaging/cripsos-desktop/src/
+packaging/cripsos-desktop/pkg/
+*.pkg.tar.zst
+out-repo/

@@ -235,6 +235,10 @@ while read -r path; do
 done < "$FILELIST"
 chmod 755 "$TARGET"/usr/local/bin/cripsos-*
 
+step "CripsOS frissítési csatorna"
+# nem végzetes: internet nélkül az első rendszerfrissítés (Center → Frissítés) pótolja
+chroot_run cripsos-update-setup || echo "(a frissítési csatorna később, az első frissítéskor áll be)"
+
 step "fstab"
 genfstab -U "$TARGET" >> "$TARGET/etc/fstab"
 

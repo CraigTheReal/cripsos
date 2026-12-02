@@ -27,5 +27,8 @@ file_permissions=(
   ["/usr/local/bin/cripsos-firstboot"]="0:0:755"
   ["/usr/local/bin/cripsos-center"]="0:0:755"
   ["/usr/local/bin/cripsos-helper"]="0:0:755"
+  ["/usr/local/bin/cripsos-mode"]="0:0:755"
+  ["/usr/local/bin/cripsos-island"]="0:0:755"
+  ["/usr/local/bin/cripsos-update-setup"]="0:0:755"
   ["/usr/local/bin/cripsos-live-setup"]="0:0:755"
 )

@@ -1,0 +1,34 @@
+# CripsOS saját részei egy csomagban: Center, telepítő, témák, plasmoidok, módok.
+# A GitHub Actions (.github/workflows/cripsos-repo.yml) építi a repóból, és a
+# "repo" GitHub Release-be teszi, ez a [cripsos] pacman tároló.
+# A fájllista ugyanaz, amit a telepítő is másol: profile/airootfs/usr/share/cripsos/install-files.txt
+
+pkgname=cripsos-desktop
+pkgver=${CRIPSOS_PKGVER:-0.0.1}
+pkgrel=1
+pkgdesc="CripsOS asztal: CripsOS Center, témák, bejelentkező képernyő, gyorsbeállítások, Dynamic Island, konzol és fejlesztői mód"
+arch=(any)
+url="https://github.com/CraigTheReal/cripsos"
+license=(GPL-2.0-or-later)
+depends=(python pyside6 qt6-webengine qt6-webchannel libnotify plasma-workspace sddm)
+optdepends=('gamescope: konzol mód'
+            'steam: konzol mód'
+            'code: fejlesztői mód'
+            'snapper: pillanatképek a Centerből')
+
+_air="$startdir/../../profile/airootfs"
+
+package() {
+    local path
+    while read -r path; do
+        path=${path%%#*}; path=${path%"${path##*[![:space:]]}"}
+        [[ -z $path ]] && continue
+        # a pacman.conf a pacman csomagé; a [cripsos] tárolót a cripsos-update-setup írja bele
+        [[ $path == /etc/pacman.conf ]] && continue
+        # a build közben letöltött részek (ikontéma, betűk) nincsenek a repóban: kimaradnak
+        [[ -e $_air$path ]] || continue
+        install -d "$pkgdir$(dirname "$path")"
+        cp -r --no-preserve=ownership "$_air$path" "$pkgdir$path"
+    done < "$_air/usr/share/cripsos/install-files.txt"
+    chmod 755 "$pkgdir"/usr/local/bin/*
+}

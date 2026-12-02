@@ -1,5 +1,5 @@
 // CripsOS gyorsbeállítások panel – a Windows gyorsbeállítások mintájára,
-// a CripsOS CSS stílusával (sötét panel, fehér aktív csempék, zöld jelzés).
+// a CripsOS CSS stílusával (sötét panel, éles sarkok, fehér aktív csempék, türkiz jelzés).
 // Tiszta QtQuick: a parancsokat a "run(cmd, callback)" függvény futtatja.
 import QtQuick
 
@@ -33,6 +33,7 @@ Rectangle {
     property bool airplane: false
     property bool nightOn: false
     property bool perfOn: false
+    property bool islandOn: false
     property real volume: 0.5
     property bool muted: false
     property real brightness: -1      // -1: nincs háttérvilágítás (asztali gép)
@@ -54,6 +55,7 @@ Rectangle {
             qs.airplane = o.trim() !== "" && o.indexOf("enabled") < 0
         })
         run("qdbus6 org.kde.KWin /org/kde/KWin/NightLight org.freedesktop.DBus.Properties.Get org.kde.KWin.NightLight running 2>/dev/null", function (o) { qs.nightOn = o.trim() === "true" })
+        run("cripsos-island status", function (o) { qs.islandOn = o.trim() === "on" })
         run("powerprofilesctl get 2>/dev/null", function (o) { qs.perfOn = o.trim() === "performance" })
         run("wpctl get-volume @DEFAULT_AUDIO_SINK@", function (o) {
             var m = o.match(/Volume:\s*([0-9.]+)/)
@@ -89,7 +91,7 @@ Rectangle {
 
         Rectangle {
             id: btn
-            width: parent.width; height: 52; radius: 6
+            width: parent.width; height: 52; radius: 2
             color: t.on ? (bma.containsMouse ? "#ffffff" : qs.ink) : (bma.containsMouse ? qs.slotHi : qs.slot)
             border.width: t.on ? 0 : 1
             border.color: qs.line
@@ -104,7 +106,7 @@ Rectangle {
             Rectangle {
                 visible: t.hasMore
                 anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
-                width: 26; radius: 6
+                width: 26; radius: 2
                 color: mma.containsMouse ? (t.on ? "#14000000" : "#14ffffff") : "transparent"
                 Rectangle { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; width: 1; height: 22; color: t.on ? "#26000000" : qs.line }
                 Image { anchors.centerIn: parent; source: qs.icon("chevron", t.on ? "dark" : "dim"); width: 12; height: 12; sourceSize.width: 48; sourceSize.height: 48 }
@@ -130,7 +132,7 @@ Rectangle {
         width: col.width
         height: 36
         Rectangle {
-            width: 36; height: 36; radius: 6
+            width: 36; height: 36; radius: 2
             color: ima.containsMouse ? "#14ffffff" : "transparent"
             anchors.verticalCenter: parent.verticalCenter
             Image { anchors.centerIn: parent; source: qs.icon(s.iconName, s.dimmed ? "dim" : "light"); width: 18; height: 18; sourceSize.width: 48; sourceSize.height: 48 }
@@ -143,16 +145,16 @@ Rectangle {
             Rectangle {
                 id: track
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width; height: 4; radius: 2
+                width: parent.width; height: 4; radius: 0.8
                 color: "#1fffffff"
-                Rectangle { width: track.width * s.value; height: parent.height; radius: 2; color: s.dimmed ? qs.faint : qs.ink }
+                Rectangle { width: track.width * s.value; height: parent.height; radius: 0.8; color: s.dimmed ? qs.faint : qs.ink }
             }
             Rectangle {
                 x: track.width * s.value - width / 2
                 anchors.verticalCenter: parent.verticalCenter
-                width: 18; height: 18; radius: 9
+                width: 14; height: 14; radius: 2
                 color: "#ffffff"
-                border.width: 4; border.color: "#2a2a2a"
+                border.width: 3; border.color: "#80000000"
                 scale: sma.pressed ? 1.15 : 1
                 Behavior on scale { NumberAnimation { duration: 100 } }
             }
@@ -179,7 +181,7 @@ Rectangle {
     Rectangle {
         visible: qs.drawBackground
         anchors.fill: parent
-        radius: 10
+        radius: 3
         color: "#f0141414"
         border.width: 1
         border.color: qs.line
@@ -230,6 +232,18 @@ Rectangle {
                 iconName: "camera"; label: "Képernyőkép"
                 onToggled: { qs.requestClose(); qs.run("sleep 0.4; spectacle -r >/dev/null 2>&1 &", function () {}) }
             }
+            Tile {
+                iconName: "island"; label: "Dynamic Island"; on: qs.islandOn; sub: qs.islandOn ? "Be" : "Ki"
+                onToggled: { qs.islandOn = !qs.islandOn; qs.run("cripsos-island " + (qs.islandOn ? "on" : "off"), function () {}) }
+            }
+            Tile {
+                iconName: "gamepad"; label: "Konzol mód"; sub: "Steam Big Picture"
+                onToggled: { qs.requestClose(); qs.run("setsid -f cripsos-mode konzol >/dev/null 2>&1", function () {}) }
+            }
+            Tile {
+                iconName: "code"; label: "Fejlesztő mód"; sub: "VS Code + Claude"
+                onToggled: { qs.requestClose(); qs.run("setsid -f cripsos-mode fejleszto >/dev/null 2>&1", function () {}) }
+            }
         }
 
         Rectangle { width: parent.width; height: 1; color: qs.line }
@@ -247,14 +261,14 @@ Rectangle {
 
         // alsó sáv: akku, felhasználó, beállítások, kikapcsolás
         Rectangle {
-            width: parent.width; height: 48; radius: 6
+            width: parent.width; height: 48; radius: 2
             color: qs.slot
             border.width: 1; border.color: qs.line
             Row {
                 anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
                 spacing: 10
                 Rectangle {
-                    width: 28; height: 28; radius: 6; color: qs.ink
+                    width: 28; height: 28; radius: 2; color: qs.ink
                     anchors.verticalCenter: parent.verticalCenter
                     Text { anchors.centerIn: parent; text: (qs.userName || "?").charAt(0).toUpperCase(); color: qs.dark; font.family: qs.fontFamily; font.weight: Font.ExtraBold; font.pixelSize: 13 }
                 }
@@ -265,7 +279,7 @@ Rectangle {
                         spacing: 5
                         visible: qs.battery >= 0
                         Image { source: qs.icon("battery", "dim"); width: 13; height: 13; sourceSize.width: 48; sourceSize.height: 48; anchors.verticalCenter: parent.verticalCenter }
-                        Text { text: qs.battery + "%" + (qs.charging ? " · töltés" : ""); color: qs.battery <= 15 && !qs.charging ? "#ffb0b0" : qs.dim; font.family: qs.fontFamily; font.pixelSize: 11 }
+                        Text { text: qs.battery + "%" + (qs.charging ? " · töltés" : ""); color: qs.battery <= 15 && !qs.charging ? "#ff4848" : qs.dim; font.family: qs.fontFamily; font.pixelSize: 11 }
                     }
                 }
             }
@@ -279,8 +293,8 @@ Rectangle {
                         { ic: "power", cmd: "qdbus6 org.kde.LogoutPrompt /LogoutPrompt org.kde.LogoutPrompt.promptShutDown" }
                     ]
                     delegate: Rectangle {
-                        width: 36; height: 36; radius: 6
-                        color: fma.containsMouse ? (modelData.ic === "power" ? "#c42b1c" : "#14ffffff") : "transparent"
+                        width: 36; height: 36; radius: 2
+                        color: fma.containsMouse ? (modelData.ic === "power" ? "#52ff4848" : "#262626") : "transparent"
                         Image { anchors.centerIn: parent; source: qs.icon(modelData.ic, "light"); width: 17; height: 17; sourceSize.width: 48; sourceSize.height: 48 }
                         MouseArea { id: fma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { qs.requestClose(); qs.run(modelData.cmd, function () {}) } }
                     }

@@ -62,6 +62,10 @@ post_install() {
 case $task in
     update)
         in_live && echo "Figyelem: a live rendszeren a frissítés csak a memóriában történik meg."
+        # a CripsOS saját csomagja ([cripsos] tároló); ha még nincs beállítva, most beállítjuk
+        if ! in_live && ! pacman -Q cripsos-desktop >/dev/null 2>&1; then
+            /usr/local/bin/cripsos-update-setup || echo "(a CripsOS tároló most nem érhető el, a rendszer többi része frissül)"
+        fi
         echo "==> Rendszerfrissítés (pacman -Syu)"
         pacman -Syu --noconfirm || exit $?
         if command -v flatpak >/dev/null; then

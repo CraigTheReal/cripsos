@@ -1,0 +1,37 @@
+#!/bin/bash
+# CripsOS frissítési csatorna bekapcsolása (egyszer kell, rootként).
+# Hozzáadja a [cripsos] tárolót a pacman.conf-hoz, és feltelepíti a cripsos-desktop
+# csomagot. Ettől kezdve a CripsOS saját részei (Center, témák, módok, island…)
+# a normál rendszerfrissítéssel (pacman -Syu / Center → Frissítés) frissülnek.
+#
+# Régi gépen:  curl -fsSL https://raw.githubusercontent.com/CraigTheReal/cripsos/main/profile/airootfs/usr/local/bin/cripsos-update-setup | sudo bash
+set -euo pipefail
+
+CONF=/etc/pacman.conf
+REPO_URL="https://github.com/CraigTheReal/cripsos/releases/download/repo"
+
+[[ $EUID -eq 0 ]] || { echo "Rootként futtasd: sudo $0" >&2; exit 1; }
+
+if ! grep -q '^\[cripsos\]' "$CONF"; then
+    echo "==> [cripsos] tároló hozzáadása: $CONF"
+    cp "$CONF" "$CONF.cripsos-bak"
+    # shortcut: aláírás nélküli tároló (HTTPS-en, a GitHub Releases-ből); ha lesz aláíró kulcs, SigLevel = Required
+    cat >> "$CONF" <<EOF
+
+# CripsOS saját csomagjai (Center, témák, módok) – a GitHub Actions építi
+[cripsos]
+SigLevel = Optional TrustAll
+Server = $REPO_URL
+EOF
+fi
+
+echo "==> Csomagadatbázis frissítése"
+pacman -Sy --noconfirm
+
+echo "==> cripsos-desktop telepítése / frissítése"
+# a régi telepítésből ott lévő (csomaghoz nem tartozó) CripsOS fájlokat a csomag átveszi
+pacman -S --needed --noconfirm --overwrite '*' cripsos-desktop
+
+echo
+echo "Kész. Ezentúl a CripsOS a normál frissítéssel frissül (CripsOS Center → Frissítés, vagy: sudo pacman -Syu)."
+echo "Az új felülethez jelentkezz ki és be (vagy indítsd újra a gépet)."

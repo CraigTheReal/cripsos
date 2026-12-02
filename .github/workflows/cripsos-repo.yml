@@ -1,0 +1,63 @@
+name: CripsOS frissítési tároló
+
+# Megépíti a cripsos-desktop csomagot, és feltölti a "repo" nevű GitHub Release-be.
+# A telepített gépek innen frissülnek: [cripsos] Server = .../releases/download/repo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'profile/airootfs/**'
+      - 'packaging/**'
+      - '.github/workflows/cripsos-repo.yml'
+
+concurrency:
+  group: cripsos-repo
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  repo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Kód letöltése
+        uses: actions/checkout@v4
+
+      - name: Csomag építése (archlinux konténerben)
+        run: |
+          ver="$(date -u +%Y.%m.%d).${GITHUB_RUN_NUMBER}"
+          echo "Verzió: $ver" >> "$GITHUB_STEP_SUMMARY"
+          docker run --rm -v "$GITHUB_WORKSPACE":/src -w /src -e CRIPSOS_PKGVER="$ver" archlinux:latest bash -euo pipefail -c '
+            pacman -Sy --noconfirm --needed base-devel >/dev/null
+            useradd -m builder
+            chown -R builder /src
+            su builder -c "cd /src/packaging/cripsos-desktop && CRIPSOS_PKGVER=$CRIPSOS_PKGVER makepkg --nodeps --force --noconfirm"
+            mkdir -p /src/out-repo
+            cp /src/packaging/cripsos-desktop/*.pkg.tar.zst /src/out-repo/
+            cd /src/out-repo
+            repo-add cripsos.db.tar.gz ./*.pkg.tar.zst
+            # a GitHub Release nem tud szimbolikus linket: valódi fájl kell
+            rm -f cripsos.db cripsos.files
+            cp cripsos.db.tar.gz cripsos.db
+            cp cripsos.files.tar.gz cripsos.files
+            pacman -Qlp ./*.pkg.tar.zst | wc -l | xargs echo "Fájlok a csomagban:"
+          '
+          sudo chown -R "$(id -u)" out-repo
+          ls -l out-repo
+
+      - name: Feltöltés a "repo" kiadásba
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view repo >/dev/null 2>&1 || gh release create repo --latest=false \
+            --title "CripsOS frissítési tároló" \
+            --notes "A cripsos-desktop csomag és a pacman adatbázis. Ne töröld: a telepített gépek innen frissülnek."
+          gh release upload repo out-repo/* --clobber
+          # régi csomagverziók törlése (az új már fent van, az adatbázis arra mutat)
+          new="$(cd out-repo && ls *.pkg.tar.zst)"
+          gh release view repo --json assets -q '.assets[].name' | grep '\.pkg\.tar\.zst$' | grep -vxF "$new" \
+            | while read -r a; do gh release delete-asset repo "$a" -y; done
+          echo "Kész: $new" >> "$GITHUB_STEP_SUMMARY"

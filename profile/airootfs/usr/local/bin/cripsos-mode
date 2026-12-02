@@ -1,0 +1,61 @@
+#!/bin/bash
+# CripsOS módok
+#   konzol          – Steam Big Picture teljes képernyőn (gamescope), az asztalról indítva.
+#                     A Steamből kilépve visszakapod az asztalt.
+#   konzol-session  – ugyanez külön munkamenetként a bejelentkező képernyőről (asztal nélkül).
+#   fejleszto       – VS Code + terminál Claude Code-dal a ~/Projektek mappában.
+set -u
+
+msg() {
+    notify-send -a "CripsOS" -i cripsos "$1" "${2:-}" 2>/dev/null \
+        || kdialog --title "CripsOS" --passivepopup "$1 ${2:-}" 5 2>/dev/null \
+        || echo "$1 ${2:-}" >&2
+}
+need() { command -v "$1" >/dev/null 2>&1; }
+
+case "${1:-}" in
+    konzol)
+        need steam || { msg "A Steam nincs telepítve" "CripsOS Center → Alkalmazások"; exit 1; }
+        need gamescope || { msg "A gamescope nincs telepítve" "CripsOS Center → Alkalmazások"; exit 1; }
+        powerprofilesctl set performance 2>/dev/null
+        # ha a Steam már fut asztali módban, előbb leállítjuk, különben nem vált át
+        pgrep -x steam >/dev/null && { steam -shutdown >/dev/null 2>&1; sleep 3; }
+        gamemoderun gamescope -f -e -- steam -gamepadui 2>/dev/null \
+            || gamescope -f -e -- steam -gamepadui
+        powerprofilesctl set balanced 2>/dev/null
+        ;;
+    konzol-session)
+        export STEAM_GAMESCOPE_VRR_SUPPORTED=1
+        powerprofilesctl set performance 2>/dev/null
+        exec gamescope -e -f -- steam -gamepadui
+        ;;
+    fejleszto)
+        dir="$HOME/Projektek"
+        mkdir -p "$dir"
+        if need code; then
+            code "$dir" >/dev/null 2>&1 &
+        else
+            msg "A VS Code nincs telepítve" "CripsOS Center → Módok → Fejlesztői mód → Telepítés"
+        fi
+        # Claude Code a terminálban; ha nincs fent, a terminálban rákérdez a telepítésre
+        claude_bin="$(command -v claude || echo "$HOME/.local/bin/claude")"
+        konsole --workdir "$dir" -p tabtitle="Claude" -e bash -c '
+            c="$1"
+            if [ ! -x "$c" ]; then
+                echo "A Claude Code még nincs telepítve."
+                read -rp "Telepítsem most? (a hivatalos telepítővel: claude.ai/install.sh) [i/n] " v
+                case "$v" in
+                    i|I|igen) curl -fsSL https://claude.ai/install.sh | bash || { read -rp "A telepítés nem sikerült. Enter: kilépés"; exit 1; }
+                              c="$HOME/.local/bin/claude" ;;
+                    *) exec bash ;;
+                esac
+            fi
+            "$c"
+            exec bash' _ "$claude_bin" >/dev/null 2>&1 &
+        msg "Fejlesztői mód" "VS Code és Claude Code indul a ~/Projektek mappában"
+        ;;
+    *)
+        echo "Használat: cripsos-mode konzol | konzol-session | fejleszto" >&2
+        exit 2
+        ;;
+esac

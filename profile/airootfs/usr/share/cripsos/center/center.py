@@ -224,6 +224,16 @@ class Bridge(QObject):
         f = HOME / ".config/cripsos/taskbar"
         return json.dumps(f.read_text().strip() if f.exists() else "win10")
 
+    @Slot(bool, result=str)
+    def setIsland(self, on):
+        ok = subprocess.run(["/usr/local/bin/cripsos-island", "on" if on else "off"]).returncode == 0
+        return json.dumps({"ok": ok})
+
+    @Slot(result=str)
+    def island(self):
+        f = HOME / ".config/cripsos/island"
+        return json.dumps(f.exists() and f.read_text().strip() == "on")
+
     # ---------- műveletek ----------
     @Slot(str, result=str)
     def launch(self, desktop_id):
@@ -236,6 +246,19 @@ class Bridge(QObject):
                 if ok:
                     return json.dumps({"ok": True})
         return json.dumps({"ok": False})
+
+    @Slot(str, result=str)
+    def mode(self, name):
+        """CripsOS mód indítása: 'konzol' vagy 'fejleszto' (cripsos-mode)."""
+        if name not in ("konzol", "fejleszto"):
+            return json.dumps({"ok": False})
+        ok = QProcess.startDetached("/usr/local/bin/cripsos-mode", [name])[0]
+        return json.dumps({"ok": ok})
+
+    @Slot(result=str)
+    def devTools(self):
+        claude = shutil.which("claude") or (HOME / ".local/bin/claude").exists()
+        return json.dumps({"claude": bool(claude)})
 
     @Slot(str, result=str)
     def copy(self, text):

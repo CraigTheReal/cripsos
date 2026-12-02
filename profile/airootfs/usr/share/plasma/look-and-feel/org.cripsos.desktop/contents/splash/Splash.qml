@@ -25,15 +25,16 @@ Rectangle {
             color: "#f2f2f2"
             font.family: "Inter"
             font.weight: Font.ExtraBold
-            font.pixelSize: 15 * root.u
-            font.letterSpacing: 5 * root.u
+            font.pixelSize: 34 * root.u
+            font.italic: true
+            font.letterSpacing: 0.7 * root.u
         }
 
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 180 * root.u
             height: 4 * root.u
-            radius: 2 * root.u
+            radius: 0.8 * root.u
             color: "#1affffff"
 
             Rectangle {
@@ -50,7 +51,7 @@ Rectangle {
         anchors { left: parent.left; bottom: parent.bottom; margins: 38 * root.u }
         spacing: 9 * root.u
         Rectangle {
-            width: 8 * root.u; height: 8 * root.u; radius: width / 2
+            width: 8 * root.u; height: 8 * root.u; radius: 1.6 * root.u
             color: "#16fdad"
             anchors.verticalCenter: parent.verticalCenter
             SequentialAnimation on opacity {
@@ -63,9 +64,10 @@ Rectangle {
             text: "BETÖLTÉS"
             color: "#80ffffff"
             font.family: "Inter"
-            font.weight: Font.Bold
-            font.pixelSize: 11 * root.u
-            font.letterSpacing: 2 * root.u
+            font.weight: Font.ExtraBold
+            font.pixelSize: 15 * root.u
+            font.italic: true
+            font.letterSpacing: 0.3 * root.u
         }
     }
 }
